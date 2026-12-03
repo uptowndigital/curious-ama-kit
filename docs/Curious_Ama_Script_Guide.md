@@ -194,8 +194,7 @@ The topic and title did that, not polish. Apply to every episode from Dec 3, 202
 - New scene or big visual change every 3-5 s; never a static screen.
 - Warm textured full-colour backgrounds per scene (paper grain, spotlight, window, wall), not flat fills.
 - Big labelled props: put the key noun on a tag/sign/card in the scene ("white dresses", "pink = girls").
-- ~~Ama as a corner reactor during the story~~ **Tried on Ep 05 and rejected (Dec 2026): a moving Ama in the corner is distracting. Don't use it.** Ama appears in the opening and the sign-off only.
-  (pocket watch), reacting to beats, not only in the title and the question scene.
+- NEVER show a floating or corner Ama during the story (Ricardo's rule, Dec 2026). Ama appears only in the opening clip and the "Stay curious" sign-off.
   Ricardo is happy with Ama's HD look against the simple cartoon world: do NOT restyle her to match.
 
 **Captions**

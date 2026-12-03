@@ -225,40 +225,6 @@ def warm_bg(ctx, t, kind='paper'):
         P.grain(ctx, t, 0.08); P.vignette(ctx, (0.03, 0.02, 0.06), 0.5, 560, 1200)
 
 
-_RX = {}
-
-
-def _reactor_surface(idx):
-    if idx not in _RX:
-        files = sorted(os.listdir('op_ama'))
-        name = files[min(idx, len(files) - 1)]
-        from PIL import Image
-        import numpy as np
-        im = np.array(Image.open(os.path.join('op_ama', name)).convert('RGBA')).astype(float)
-        im = im[: int(im.shape[0] * 0.62)]                                  # waist-up crop
-        a = im[..., 3:4] / 255.0; pm = np.concatenate([im[..., [2, 1, 0]] * a, im[..., 3:4]], -1).astype(np.uint8)
-        _RX[idx] = cairo.ImageSurface.create_for_data(bytearray(pm.tobytes()), cairo.FORMAT_ARGB32, im.shape[1], im.shape[0])
-    return _RX[idx]
-
-
-REACT_CALM, REACT_EXCITED = 12, 88       # frames of the keyed opening clip: smiling side-glance / excited look-up
-
-
-def reactor(ctx, t, t_in, x, bottom, h, beats=(), side='l'):
-    """Ama as a small corner reactor (guide section 12): waist-up, pops in at t_in, bounces to her excited pose on each beat.
-    Uses the keyed opening frames (run the 'opening' command first); stays hidden if they're missing."""
-    if not os.path.isdir('op_ama'): return
-    s_in = pop(t, t_in, 0.4)
-    if s_in <= 0: return
-    hot = [b for b in beats if b <= t < b + 1.3]
-    surf = _reactor_surface(REACT_EXCITED if hot else REACT_CALM)
-    bounce = 1 + (0.08 * math.sin(min(1, (t - hot[-1]) / 0.35) * math.pi) if hot else 0)
-    sc = h / surf.get_height() * s_in * bounce
-    ctx.save(); ctx.translate(x, bottom); ctx.rotate(0.03 * math.sin(t * 1.7)); ctx.scale(sc * (-1 if side == 'r' else 1), sc)
-    ctx.set_source_surface(surf, -surf.get_width() / 2, -surf.get_height()); ctx.paint()
-    ctx.restore()
-
-
 def _word_cues(R):
     """Word-pop caption chunks: 1-3 words, timed by character share of each line, key word flagged."""
     keys = {k.lower() for k in getattr(R.ep, 'KEYWORDS', ())}
