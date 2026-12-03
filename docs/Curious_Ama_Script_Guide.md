@@ -229,6 +229,17 @@ Interesting is the floor. If viewers chuckle, they stay. Every script should hav
   - Understatement or a dry aside from Ama ("No pressure.").
   - A modern comparison the viewer lives with ("the original 'left on read'").
   - A visual gag: a character's slow double blink, a deadpan stare, a prop doing something silly, a stamp landing on the punchline.
+- **How to write each funny beat (do not keep the first idea):**
+  1. Name the true, odd thing in the story the joke is about. No truth, no joke.
+  2. Write at least 10 different candidate lines for that beat, from different angles: understatement, a modern comparison,
+     what a person in the scene would be thinking, taking something too literally, a visual-only gag with no line at all.
+  3. Throw out anything the viewer can see coming, anything that is only a pun, and anything that sounds like a dad joke.
+     Expect to keep about one in ten. If most of them survive, the bar is too low.
+  4. Tighten the winner: cut every spare word and put the surprising word last, so the laugh lands at the end of the line.
+  5. Let the viewer finish it. Do not explain the joke in the next line.
+  6. Cold read: read the script top to bottom as a viewer who has never seen it. If the beat does not earn at least a smile, cut it.
+     One good moment beats two weak ones; an episode with no joke is better than one with a forced joke.
+  7. In the script package, list the two runners-up under the chosen line so Ricardo can swap.
 - **Write the gag into the script package.** For each funny beat, add a one-line visual note under the line
   (for example: "Neil waits. Reply button gets crossed out. Slow double blink."), so production stages it instead of guessing.
 - **Give it room.** Leave a short pause after the punchline. The blink or reaction happens in the pause, not under the next line.
