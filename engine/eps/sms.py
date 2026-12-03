@@ -8,6 +8,7 @@ from pilot import text, text_w, font, pop, grain, vignette, stick, INK, CREAM, P
 from series import chip, wrap, stamp, label, S, ama, W, H, warm_bg
 import geo
 from eps.eliza import bubble, phone, say
+import people
 
 SLUG = 'CuriousAma_Ep_FirstText'
 TITLE_LINES = [("What Was the First", 'ink'), ("Text Message?", 'ink'), ("(Just 2 Words)", 'terra')]
@@ -193,40 +194,42 @@ def envelope(ctx, x, y, s=1.0, a=1.0):
 
 
 def sc_pc(ctx, t, lt, R):
-    """Four beats: the office PC, Neil Papworth, typing the message, sending it to a mobile phone."""
+    """Four beats: the office PC, Neil Papworth walks up, types the message, sends it to a mobile phone (then blinks at it)."""
     V = R.V; v = V['l4']
     warm_bg(ctx, t, 'wall')
     chip(ctx, 540, 270, "England · December 3, 1992", 46, PAPER, SEPIA_INK, pop(lt, 0.15, 0.35), outline=SEPIA_INK)
+    rrect(ctx, 60, 1040, 660, 36, 10); col(ctx, hx('#8A5A36')); ctx.fill()                      # desk
+    for dx in (90, 660): ctx.rectangle(dx, 1076, 26, 124); col(ctx, hx('#6E4528')); ctx.fill()
     typed = MSG[:int(len(MSG) * ss(v + 5.5, v + 6.9, t))]
-    z = 1 + 0.35 * ease_io(ss(v + 5.2, v + 5.8, t))                     # push in on the screen as he sits down to type
-    ctx.save(); ctx.translate(560, 560); ctx.scale(z, z); ctx.translate(-560, -560)
-    crt_pc(ctx, 560, 640, 0.7, t, typed, caret=t < v + 7.0)
-    ctx.restore()
+    crt_pc(ctx, 380, 600, 0.75, t, typed, caret=t < v + 7.0)
     tag = pop(t, v + 0.9, 0.3) * (1 - ss(v + 2.1, v + 2.3, t))
-    if tag > 0: chip(ctx, 560, 1150, "1992 office computer", 44, GOLD, INK, tag)
-    a = ss(v + 2.3, v + 2.6, t) * (1 - ss(v + 5.1, v + 5.4, t))
+    if tag > 0: chip(ctx, 390, 1140, "1992 office computer", 44, GOLD, INK, tag)
+    k = ss(v + 7.05, v + 8.3, t)                                         # sent: the message leaves for the phone
+    a = pop(t, v + 2.3, 0.3)
     if a > 0:
-        ctx.push_group()
-        stick(ctx, 850, 1130, 1.0, pose=dict(ll1=0.12, rl1=-0.12, ll2=0, rl2=0, la1=-0.9, la2=-0.6, ra1=0.3, ra2=0.2, tilt=-0.05), t=t,
-              accent=hx('#5A6E8C'), hair='short', look=(-10, 4), mouth='smile', ink=SEPIA_INK, head_fill=hx('#F4E7CB'))
-        ctx.pop_group_to_source(); ctx.paint_with_alpha(a)
-        n = pop(t, v + 2.9, 0.3)
-        if n > 0:
-            ctx.save(); ctx.translate(400, 1130); S(ctx, n); ctx.rotate(-0.03)
+        typing = v + 5.3 <= t < v + 6.95
+        if k > 0: lk, mo, br = (0.6 - 1.6 * 0, -1.0), 'o' if k < 0.6 else 'smile', 1.0
+        elif typing: lk, mo, br = (-1.0, 0.3), 'flat', 0.0
+        elif t > v + 5.0: lk, mo, br = (-1.0, 0.2), 'smile', 0.0
+        else: lk, mo, br = (-0.3, 0.0), 'smile', 0.3
+        people.person(ctx, 862, 1200, 1.12 * min(a, 1.0), people.NEIL, t, pose='wave' if t < v + 4.6 else ('type' if t >= v + 5.0 else 'stand'),
+                      look=lk, mouth=mo, brow=br, blinks=(v + 3.4, v + 8.0, v + 8.35), seed=0.4, face_dir=-1 if t >= v + 5.0 else 0)
+        n = pop(t, v + 2.9, 0.3) * (1 - ss(v + 5.0, v + 5.25, t))
+        if n > 0.02:
+            ctx.save(); ctx.translate(390, 1160); S(ctx, min(n, 1.1)); ctx.rotate(-0.03)
             rrect(ctx, -300, -80, 600, 160, 22); col(ctx, PAPER); ctx.fill_preserve(); col(ctx, INK); ctx.set_line_width(6); ctx.stroke()
             text(ctx, "Neil Papworth", 0, -8, TITLE, 58, INK, align='c')
             text(ctx, "22 · software engineer", 0, 48, SANS, 34, TERRA, align='c', bold=True)
             ctx.restore()
-        label(ctx, "Drawn, not a photo", 850, 1262, a, size=24)
-    k = ss(v + 7.05, v + 8.3, t)                                         # sent: the message leaves for the phone
+        label(ctx, "Drawn, not a photo", 850, 1240, min(a, 1.0), size=24)
     if k > 0:
-        x0, y0, x1, y1 = 560, 520, 1160, 330
+        x0, y0, x1, y1 = 380, 470, 1180, 300
         ex = lerp(x0, x1, ease_io(k)); ey = lerp(y0, y1, ease_io(k)) - 130 * math.sin(math.pi * k)
         ctx.move_to(x0, y0); ctx.curve_to(x0 + 150, y0 - 220, ex - 120, ey - 40, ex, ey)
         col(ctx, GOLD_HI, 0.9); ctx.set_line_width(7); ctx.set_dash([16, 12]); ctx.stroke(); ctx.set_dash([])
         envelope(ctx, ex, ey, 1.1)
-        chip(ctx, 540, 1205, "SENT → to a mobile phone", 46, GOLD, INK, pop(t, v + 7.3, 0.3))
-    label(ctx, "Dramatization", 540, 1288, 0.85 if a <= 0 else 0.0, size=24)
+        chip(ctx, 390, 1150, "SENT → to a mobile phone", 42, GOLD, INK, pop(t, v + 7.3, 0.3))
+    label(ctx, "Dramatization", 540, 1292, 0.85, size=24)
 
 
 def sc_orbitel(ctx, t, lt, R):
@@ -242,17 +245,24 @@ def sc_orbitel(ctx, t, lt, R):
 
 
 def sc_noreply(ctx, t, lt, R):
-    V = R.V
+    """No reply: the phone can only receive. Neil waits, then a slow double blink."""
+    V = R.V; v = V['l6']
     navy(ctx, t, 'spot')
-    orbitel(ctx, 540, 700, 1.1, t, MSG, glow=0.3)
-    a = ss(V['l6'] + 1.6, V['l6'] + 1.9, t)
+    orbitel(ctx, 600, 560, 0.95, t, MSG, glow=0.3)
+    a = ss(v + 1.6, v + 1.9, t)
     if a > 0:
-        rrect(ctx, 400, 980, 480, 120, 30); col(ctx, CREAM, a); ctx.fill()
-        text(ctx, "Reply", 570, 1058, SANS, 52, INK, a, align='c', bold=True)
-        k = ss(V['l6'] + 2.3, V['l6'] + 2.6, t)
+        rrect(ctx, 470, 880, 440, 120, 30); col(ctx, CREAM, a); ctx.fill()
+        text(ctx, "Reply", 610, 958, SANS, 52, INK, a, align='c', bold=True)
+        k = ss(v + 2.3, v + 2.6, t)
         if k > 0:
-            ctx.move_to(740, 1000); ctx.line_to(840, 1080); ctx.move_to(840, 1000); ctx.line_to(740, 1080)
+            ctx.move_to(770, 900); ctx.line_to(870, 980); ctx.move_to(870, 900); ctx.line_to(770, 980)
             col(ctx, TERRA, k); ctx.set_line_width(16); ctx.set_line_cap(cairo.LINE_CAP_ROUND); ctx.stroke()
+    crossed = t > v + 2.4
+    ctx.save(); ctx.rectangle(0, 0, W, 1300); ctx.clip()                       # medium shot so the blink reads on a phone
+    people.person(ctx, 250, 1640, 1.5 * min(pop(lt, 0.15, 0.3), 1.0), people.NEIL, t, pose='stand', look=(1.0, -0.6) if not crossed else (0.0, 0.0),
+                  mouth='smile' if not crossed else 'flat', brow=0.4 if not crossed else -0.2, blinks=(v + 2.75, v + 3.05), seed=1.9, face_dir=1 if not crossed else 0)
+    ctx.restore()
+    label(ctx, "Neil (drawn)", 250, 1270, 0.85, size=24)
     label(ctx, "Richard Jarvis, Vodafone: phones could only receive texts", 540, 290, ss(lt, lt + 0.3, 1.0), size=28)
 
 
