@@ -79,10 +79,12 @@ Information for its own sake doesn't stick. If a viewer forgets the episode as s
   - Overturn an assumption: "Black boxes aren't black."
   - Put the viewer inside it: "Ever said 'thank you' to a chatbot?"
   - Promise a big consequence: "…and the game of chess was never the same."
+  - Lead with the surprising detail, not the number: "The first text message ever was just two words: Merry Christmas." Two words is nothing; *what* they were is the hook.
 - **Avoid:**
   - Slow greetings.
   - "Did you know…"
   - Hooks that need context to make sense.
+- **No "today" in the narration.** People watch for weeks. Say the date ("on December third") in the video; "today" can go in the post caption.
 - **Open where you'll end.** If the takeaway is about the viewer, the hook should be too.
 - **Offer 2–3 hook options** with every draft so Ricardo can pick one.
 
@@ -192,8 +194,7 @@ The topic and title did that, not polish. Apply to every episode from Dec 3, 202
 - New scene or big visual change every 3-5 s; never a static screen.
 - Warm textured full-colour backgrounds per scene (paper grain, spotlight, window, wall), not flat fills.
 - Big labelled props: put the key noun on a tag/sign/card in the scene ("white dresses", "pink = girls").
-- Ama as a corner reactor during the story (waist-up, small, lower-left/right inside safe zone) with a signature prop
-  (pocket watch), reacting to beats, not only in the title and the question scene.
+- NEVER show a floating or corner Ama during the story (Ricardo's rule, Dec 2026). Ama appears only in the opening clip and the "Stay curious" sign-off.
   Ricardo is happy with Ama's HD look against the simple cartoon world: do NOT restyle her to match.
 
 **Captions**
@@ -206,3 +207,10 @@ The topic and title did that, not polish. Apply to every episode from Dec 3, 202
 
 **Ending**
 - Close on the viewer, as already required: a one-line idea they keep ("That's the ELIZA effect").
+
+### Drawings must look like the real thing (Dec 2026)
+- If the script names an object, the drawing should be recognizable as that object: an elephant looks like an elephant, a globe shows real continents.
+- Globes and world maps use real coastline data (engine/geo.py, Natural Earth, public domain). No blob continents.
+- Street-level or city maps can use OpenStreetMap outlines, with the credit "© OpenStreetMap contributors" on screen.
+- Use these tools only when the scene needs them; they're tools in the toolbox, not a default.
+- Remotion was piloted on Ep 05 (first 32 s). Keep the pycairo engine for episodes; consider Remotion for text/chart-heavy or long-form pieces.
