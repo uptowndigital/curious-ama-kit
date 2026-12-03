@@ -8,6 +8,7 @@ from pilot import text, text_w, font, pop, grain, vignette, stick, INK, CREAM, P
 from series import chip, wrap, stamp, label, S, ama, W, H, warm_bg
 import geo
 from eps.eliza import bubble, phone, say
+import people
 
 SLUG = 'CuriousAma_Ep_FirstText'
 TITLE_LINES = [("What Was the First", 'ink'), ("Text Message?", 'ink'), ("(Just 2 Words)", 'terra')]
@@ -83,7 +84,6 @@ def orbitel(ctx, x, y, s, t, screen="", glow=0.0, buttons=True):
         for r in range(3):
             for c in range(3):
                 rrect(ctx, 170 + c * 38, -10 + r * 40, 30, 30, 6); col(ctx, hx('#8C9196')); ctx.fill()
-    text(ctx, "ORBITEL 901 (drawn)", 0, 200, SANS, 26, CREAM, 0.6, align='c', bold=True)
     ctx.restore()
 
 
@@ -142,12 +142,22 @@ HOOK_MSGS = [("Group chat: 12 new", 'l'), ("photo.jpg", 'r'), ("running 5 min la
              ("omw", 'r'), ("Happy birthday!!", 'l'), ("see you soon", 'r')]
 
 
+def _flash(ctx, t, t0, d=0.14):
+    if t0 - 0.02 <= t < t0 + d: col(ctx, (1, 0.97, 0.88), 0.75 * (1 - (t - t0) / d)); ctx.paint()
+
+
+NO_LINES = [("No group chats", 0.0, 500, -0.05), ("No pictures", 1.16, 790, 0.04), ("No “running late”", 2.4, 1080, -0.03)]
+
+
 def sc_hook(ctx, t, lt, R):
-    """Modern phone floods with messages, then everything disappears (storyboard 0-6 s)."""
+    """Three beats (guide section 12: a change every 3-5 s): message flood + the reveal, 'imagine a whole day', then it all disappears."""
     V = R.V
-    E.brand_bg(ctx, t)
+    beat = 0 if t < V['l1'] - 0.1 else (1 if t < V['l2'] - 0.1 else 2)
+    warm_bg(ctx, t, ('wall', 'night', 'paper')[beat])
+    z = 1.0 + 0.04 * ease_io(ss(V['l1'] - 0.1, V['l1'] + 0.5, t)) - 0.16 * ease_io(ss(V['l2'] - 0.1, V['l2'] + 0.5, t))
+    ctx.save(); ctx.translate(540, 820); ctx.scale(z, z); ctx.translate(-540, -820)
     phone(ctx, 540, 820, 600, 980, "Messages")
-    gone = ss(V['l2'] + 0.2, R.end('l2') - 0.2, t)            # messages vanish during line 2
+    gone = ss(V['l2'] + 0.1, R.end('l2') - 0.6, t)            # messages vanish during line 2
     for i, (m, side) in enumerate(HOOK_MSGS):
         appear = 0.0 if i < 2 else 0.25 + i * 0.32               # first two on screen from frame 0
         vanish_at = i / len(HOOK_MSGS)
@@ -156,76 +166,122 @@ def sc_hook(ctx, t, lt, R):
         y = 440 + i * 108
         if side == 'r': say(ctx, 800, y, min(a, 1.0), m, TEAL, (1, 1, 1), 'r', size=36)
         else: say(ctx, 280, y, min(a, 1.0), m, hx('#E8DFCC'), INK, 'l', size=36)
-    if gone > 0.95:
-        text(ctx, "No messages", 540, 840, SANS, 44, INK, 0.5 * ss(0.95, 1.0, gone), align='c', bold=True)
-    out = 1.0 - ss(V['l1'], V['l1'] + 0.3, t)
-    k = pop(t, V['l0'] + HOOK_MERRY_AT, 0.4) * out                  # the reveal lands on "Merry Christmas"
-    if k > 0.02:
-        col(ctx, (0, 0, 0), 0.35 * k); ctx.rectangle(0, 0, W, H); ctx.fill()      # dim the busy phone
-        ctx.save(); ctx.translate(540, 820); S(ctx, 0.6 + 0.4 * min(k, 1.15)); ctx.rotate(-0.03)
-        bw = text_w(ctx, "Merry Christmas", SANS, 84, True) + 68
-        say(ctx, -bw / 2, -74, min(k, 1.0), "Merry Christmas", TEAL, (1, 1, 1), 'l', size=84)
-        ctx.restore()
-    chip(ctx, 540, 270, "The first text ever:", 46, GOLD, INK, out)
+    ctx.restore()
+    if beat == 0:
+        k = pop(t, V['l0'] + HOOK_MERRY_AT, 0.4)                    # the reveal lands on "Merry Christmas"
+        if k > 0.02:
+            col(ctx, (0, 0, 0), 0.35 * min(k, 1)); ctx.rectangle(0, 0, W, H); ctx.fill()      # dim the busy phone
+            ctx.save(); ctx.translate(540, 820); S(ctx, 0.6 + 0.4 * min(k, 1.15)); ctx.rotate(-0.03)
+            bw = text_w(ctx, "Merry Christmas", SANS, 84, True) + 68
+            say(ctx, -bw / 2, -74, min(k, 1.0), "Merry Christmas", TEAL, (1, 1, 1), 'l', size=84)
+            ctx.restore()
+            chip(ctx, 540, 1010, "2 words · 15 characters", 44, GOLD, INK, pop(t, V['l0'] + HOOK_MERRY_AT + 0.5, 0.3))
+        chip(ctx, 540, 270, "The first text ever:", 46, GOLD, INK, 1.0)
+    elif beat == 1:
+        chip(ctx, 540, 245, "Imagine…", 50, CREAM, INK, pop(t, V['l1'] + 0.05, 0.3))
+        stamp(ctx, t, V['l1'] + 0.95, 540, 760, "ONE WHOLE DAY", "without sending a single text", fill=GOLD, ink=INK, size=78, w=800, rot=-0.04)
+    else:
+        for (s, dt, y, rot) in NO_LINES:
+            stamp(ctx, t, V['l2'] + dt + 0.05, 540, y, s, fill=TERRA, ink=CREAM, size=64, w=760, rot=rot)
+    _flash(ctx, t, V['l1'] - 0.1); _flash(ctx, t, V['l2'] - 0.1)
+
+
+def envelope(ctx, x, y, s=1.0, a=1.0):
+    ctx.save(); ctx.translate(x, y); ctx.scale(s, s)
+    rrect(ctx, -70, -46, 140, 92, 14); col(ctx, CREAM, a); ctx.fill_preserve(); col(ctx, INK, a); ctx.set_line_width(6); ctx.stroke()
+    ctx.move_to(-62, -36); ctx.line_to(0, 14); ctx.line_to(62, -36); col(ctx, INK, a); ctx.set_line_width(6); ctx.stroke()
+    ctx.restore()
 
 
 def sc_pc(ctx, t, lt, R):
-    V = R.V
+    """Four beats: the office PC, Neil Papworth walks up, types the message, sends it to a mobile phone (then blinks at it)."""
+    V = R.V; v = V['l4']
     warm_bg(ctx, t, 'wall')
     chip(ctx, 540, 270, "England · December 3, 1992", 46, PAPER, SEPIA_INK, pop(lt, 0.15, 0.35), outline=SEPIA_INK)
-    typed = MSG[:int(len(MSG) * ss(V['l4'] + 4.0, R.end('l4') - 0.6, t))]
-    z = 1 + 0.35 * ease_io(ss(V['l4'] + 3.4, V['l4'] + 4.2, t))          # push in on the screen when typing starts
-    ctx.save(); ctx.translate(560, 560); ctx.scale(z, z); ctx.translate(-560, -560)
-    crt_pc(ctx, 560, 640, 0.7, t, typed)
-    ctx.restore()
-    tag = pop(t, V['l4'] + 1.0, 0.3) * (1 - ss(V['l4'] + 3.2, V['l4'] + 3.5, t))
-    if tag > 0: chip(ctx, 560, 1130, "1992 office computer", 40, GOLD, INK, tag)
-    a = ss(V['l4'] + 2.0, V['l4'] + 2.4, t) * (1 - ss(V['l4'] + 3.2, V['l4'] + 3.5, t))
+    rrect(ctx, 60, 1040, 660, 36, 10); col(ctx, hx('#8A5A36')); ctx.fill()                      # desk
+    for dx in (90, 660): ctx.rectangle(dx, 1076, 26, 124); col(ctx, hx('#6E4528')); ctx.fill()
+    typed = MSG[:int(len(MSG) * ss(v + 5.5, v + 6.9, t))]
+    crt_pc(ctx, 380, 600, 0.75, t, typed, caret=t < v + 7.0)
+    tag = pop(t, v + 0.9, 0.3) * (1 - ss(v + 2.1, v + 2.3, t))
+    if tag > 0: chip(ctx, 390, 1140, "1992 office computer", 44, GOLD, INK, tag)
+    k = ss(v + 7.05, v + 8.3, t)                                         # sent: the message leaves for the phone
+    a = pop(t, v + 2.3, 0.3)
     if a > 0:
-        stick(ctx, 860, 1150, 0.8, pose=dict(ll1=0.12, rl1=-0.12, ll2=0, rl2=0, la1=-0.9, la2=-0.6, ra1=0.3, ra2=0.2, tilt=-0.05), t=t,
-              accent=hx('#5A6E8C'), hair='short', look=(-10, 4), mouth='smile', ink=SEPIA_INK, head_fill=hx('#F4E7CB'))
-        label(ctx, "Neil Papworth, 22 (drawn)", 800, 1255, a, size=28)
-    label(ctx, "Dramatization", 540, 1290, 0.85, size=26)
+        typing = v + 5.3 <= t < v + 6.95
+        if k > 0: lk, mo, br = (0.6 - 1.6 * 0, -1.0), 'o' if k < 0.6 else 'smile', 1.0
+        elif typing: lk, mo, br = (-1.0, 0.3), 'flat', 0.0
+        elif t > v + 5.0: lk, mo, br = (-1.0, 0.2), 'smile', 0.0
+        else: lk, mo, br = (-0.3, 0.0), 'smile', 0.3
+        people.person(ctx, 862, 1200, 1.12 * min(a, 1.0), people.NEIL, t, pose='wave' if t < v + 4.6 else ('type' if t >= v + 5.0 else 'stand'),
+                      look=lk, mouth=mo, brow=br, blinks=(v + 3.4, v + 8.0, v + 8.35), seed=0.4, face_dir=-1 if t >= v + 5.0 else 0)
+        n = pop(t, v + 2.9, 0.3) * (1 - ss(v + 5.0, v + 5.25, t))
+        if n > 0.02:
+            ctx.save(); ctx.translate(390, 1160); S(ctx, min(n, 1.1)); ctx.rotate(-0.03)
+            rrect(ctx, -300, -80, 600, 160, 22); col(ctx, PAPER); ctx.fill_preserve(); col(ctx, INK); ctx.set_line_width(6); ctx.stroke()
+            text(ctx, "Neil Papworth", 0, -8, TITLE, 58, INK, align='c')
+            text(ctx, "22 · software engineer", 0, 48, SANS, 34, TERRA, align='c', bold=True)
+            ctx.restore()
+    if k > 0:
+        x0, y0, x1, y1 = 380, 470, 1180, 300
+        ex = lerp(x0, x1, ease_io(k)); ey = lerp(y0, y1, ease_io(k)) - 130 * math.sin(math.pi * k)
+        ctx.move_to(x0, y0); ctx.curve_to(x0 + 150, y0 - 220, ex - 120, ey - 40, ex, ey)
+        col(ctx, GOLD_HI, 0.9); ctx.set_line_width(7); ctx.set_dash([16, 12]); ctx.stroke(); ctx.set_dash([])
+        envelope(ctx, ex, ey, 1.1)
+        chip(ctx, 390, 1150, "SENT → to a mobile phone", 42, GOLD, INK, pop(t, v + 7.3, 0.3))
 
 
 def sc_orbitel(ctx, t, lt, R):
     V = R.V
     navy(ctx, t, 'spot')
     n = int(len(MSG) * ss(V['l5'] + 0.9, V['l5'] + 1.9, t))
-    orbitel(ctx, 540, 720, 1.25, t, MSG[:n], glow=ss(V['l5'] + 0.6, V['l5'] + 1.0, t))
+    orbitel(ctx, 540, 700, 1.25, t, MSG[:n], glow=ss(V['l5'] + 0.6, V['l5'] + 1.0, t))
+    chip(ctx, 540, 1070, "The phone: an Orbitel 901", 40, PAPER, INK, pop(lt, 0.2, 0.3))
     s_ = pop(t, V['l5'] + 2.0, 0.35)
     if s_ > 0:
-        chip(ctx, 620, 1110, "15 characters", 56, GOLD, INK, s_)
+        chip(ctx, 540, 1200, "15 characters", 60, GOLD, INK, s_)
     chip(ctx, 540, 290, "Message received", 46, CREAM, INK, pop(t, V['l5'] + 0.6, 0.35))
 
 
 def sc_noreply(ctx, t, lt, R):
-    V = R.V
+    """No reply: the phone can only receive. Neil waits, then a slow double blink."""
+    V = R.V; v = V['l6']
     navy(ctx, t, 'spot')
-    orbitel(ctx, 540, 700, 1.1, t, MSG, glow=0.3)
-    a = ss(V['l6'] + 1.6, V['l6'] + 1.9, t)
+    orbitel(ctx, 600, 560, 0.95, t, MSG, glow=0.3)
+    a = ss(v + 1.6, v + 1.9, t)
     if a > 0:
-        rrect(ctx, 400, 980, 480, 120, 30); col(ctx, CREAM, a); ctx.fill()
-        text(ctx, "Reply", 570, 1058, SANS, 52, INK, a, align='c', bold=True)
-        k = ss(V['l6'] + 2.3, V['l6'] + 2.6, t)
+        rrect(ctx, 470, 880, 440, 120, 30); col(ctx, CREAM, a); ctx.fill()
+        text(ctx, "Reply", 610, 958, SANS, 52, INK, a, align='c', bold=True)
+        k = ss(v + 2.3, v + 2.6, t)
         if k > 0:
-            ctx.move_to(740, 1000); ctx.line_to(840, 1080); ctx.move_to(840, 1000); ctx.line_to(740, 1080)
+            ctx.move_to(770, 900); ctx.line_to(870, 980); ctx.move_to(870, 900); ctx.line_to(770, 980)
             col(ctx, TERRA, k); ctx.set_line_width(16); ctx.set_line_cap(cairo.LINE_CAP_ROUND); ctx.stroke()
+    crossed = t > v + 2.4
+    ctx.save(); ctx.rectangle(0, 0, W, 1300); ctx.clip()                       # medium shot so the blink reads on a phone
+    people.person(ctx, 250, 1640, 1.5 * min(pop(lt, 0.15, 0.3), 1.0), people.NEIL, t, pose='stand', look=(1.0, -0.6) if not crossed else (0.0, 0.0),
+                  mouth='smile' if not crossed else 'flat', brow=0.4 if not crossed else -0.2, blinks=(v + 2.75, v + 3.05), seed=1.9, face_dir=1 if not crossed else 0)
+    ctx.restore()
     label(ctx, "Richard Jarvis, Vodafone: phones could only receive texts", 540, 290, ss(lt, lt + 0.3, 1.0), size=28)
 
 
 def sc_limit(ctx, t, lt, R):
-    V = R.V
+    V = R.V; v = V['l7']
     cream(ctx, t)
-    chip(ctx, 540, 290, "SMS = Short Message Service", 44, TEAL, (1, 1, 1), pop(lt, 0.15, 0.35), outline=None)
-    k = ss(V['l7'] + 1.5, R.end('l7') - 0.2, t)
+    s_ = pop(t, v + 1.2, 0.35)
+    if s_ > 0:
+        ctx.save(); ctx.translate(540, 360); S(ctx, s_)
+        text(ctx, "SMS", 0, 30, TITLE, 150, TEAL, align='c'); ctx.restore()
+    chip(ctx, 540, 490, "Short Message Service", 44, TEAL, (1, 1, 1), pop(t, v + 1.7, 0.35), outline=None)
+    k = ss(v + 2.6, v + 4.5, t)
     n = int(160 * ease_io(k))
-    rrect(ctx, 140, 640, 800, 90, 45); col(ctx, hx('#D8CCB2')); ctx.fill()
-    if k > 0:
-        rrect(ctx, 140, 640, max(90, 800 * k), 90, 45); col(ctx, TERRA if n >= 160 else TEAL); ctx.fill()
-    text(ctx, f"{n} / 160", 540, 880, TITLE, 120, INK, align='c')
-    text(ctx, "characters", 540, 960, SANS, 44, INK, 0.7, align='c', bold=True)
-    label(ctx, "Standard GSM text limit", 600, 1100, ss(V['l7'] + 2.0, V['l7'] + 2.3, t), size=28)
+    a = ss(v + 2.3, v + 2.6, t)
+    if a > 0:
+        rrect(ctx, 110, 640, 860, 130, 65); col(ctx, hx('#D8CCB2'), a); ctx.fill_preserve(); col(ctx, INK, a); ctx.set_line_width(6); ctx.stroke()
+        if k > 0:
+            rrect(ctx, 122, 652, max(106, 836 * ease_io(k)), 106, 53); col(ctx, TERRA if n >= 160 else TEAL); ctx.fill()
+        text(ctx, f"{n} / 160", 540, 960, TITLE, 170, INK, a, align='c')
+        text(ctx, "characters", 540, 1050, SANS, 54, INK, 0.75 * a, align='c', bold=True)
+    stamp(ctx, t, v + 4.6, 760, 1170, "THAT'S ALL!", fill=TERRA, ink=CREAM, size=54, w=420, rot=-0.08)
+    label(ctx, "Standard GSM text limit", 330, 1180, ss(v + 3.2, v + 3.5, t), size=28)
 
 
 def sc_keypad(ctx, t, lt, R):
@@ -259,7 +315,6 @@ def sc_abbrev(ctx, t, lt, R):
         ctx.save(); ctx.translate(x, y); S(ctx, s_); ctx.rotate(rot)
         chip(ctx, 0, 0, w, 64, [GOLD, TEAL, TERRA][i], INK if i == 0 else (1, 1, 1), 1.0)
         ctx.restore()
-    label(ctx, "Generic phone (drawn)", 540, 1240, 0.8, size=26)
 
 
 def sc_mms(ctx, t, lt, R):
@@ -287,7 +342,7 @@ def sc_mms(ctx, t, lt, R):
 
 def sc_smart(ctx, t, lt, R):
     V = R.V
-    E.brand_bg(ctx, t)
+    warm_bg(ctx, t, 'spot')
     phone(ctx, 540, 800, 600, 980, "Family group")
     items = [("Look who's walking!", 'l', 0.4), ("photo", 'l', 1.0), ("OMG so cute", 'r', 1.6), ("smiles", 'r', 2.2), ("Video call later?", 'l', 2.8)]
     for i, (m, side, tt) in enumerate(items):
@@ -302,7 +357,6 @@ def sc_smart(ctx, t, lt, R):
             for k in range(3): smiley(ctx, 650 + k * 70, y + 50, 28 * s_)
         else:
             say(ctx, 800 if side == 'r' else 280, y, s_, m, TEAL if side == 'r' else hx('#E8DFCC'), (1, 1, 1) if side == 'r' else INK, side, size=36)
-    label(ctx, "Fictional messages", 540, 1250, 0.8, size=26)
 
 
 def sc_globe(ctx, t, lt, R):
@@ -353,19 +407,26 @@ def sc_uses(ctx, t, lt, R):
         text(ctx, who, -370, -30, SANS, 32, TERRA, bold=True)
         text(ctx, m, -370, 40, SANS, 40, INK, bold=True)
         ctx.restore()
-    label(ctx, "Fictional messages", 600, 1250, 0.8, size=26)
 
 
 def sc_changed(ctx, t, lt, R):
-    V = R.V
-    E.brand_bg(ctx, t)
-    words = [("how we communicate", 3.0), ("how we work", 4.3), ("our relationships", 5.4)]
-    s_ = pop(t, V['l14'] + 0.3, 0.35)
+    V = R.V; v = V['l14']
+    warm_bg(ctx, t, 'wall')
+    words = [("how we communicate", 3.0), ("how we work", 4.15), ("our relationships", 5.4)]
+    s_ = pop(t, v + 0.2, 0.35)
     if s_ > 0:
         ctx.save(); ctx.translate(540, 330); S(ctx, s_)
-        text(ctx, "Texting changed…", 0, 20, TITLE, 76, CREAM, align='c'); ctx.restore()
+        text(ctx, "Texting changed…", 0, 20, TITLE, 84, CREAM, align='c'); ctx.restore()
+    pa = pop(t, v + 0.5, 0.3) * (1 - ss(v + 2.75, v + 3.0, t))            # beat 1: "not just our phones"
+    if pa > 0.02:
+        ctx.save(); ctx.translate(540, 800); S(ctx, min(pa, 1.0) * 0.85); ctx.rotate(0.05)
+        candybar(ctx, 0, 0, 1.0, ("1 new", "message"))
+        ctx.restore()
+        chip(ctx, 540, 1180, "not just our phones…", 50, GOLD, INK, pop(t, v + 1.4, 0.3) * (1 - ss(v + 2.75, v + 3.0, t)))
     for i, (w, tt) in enumerate(words):
-        chip(ctx, 540, 540 + i * 200, w, 54, [GOLD, CREAM, TERRA][i], INK if i < 2 else CREAM, pop(t, V['l14'] + tt, 0.35))
+        ctx.save(); ctx.translate(540, 560 + i * 220); ctx.rotate((-0.03, 0.025, -0.02)[i])
+        chip(ctx, 0, 0, w, 64, [GOLD, CREAM, TERRA][i], INK if i < 2 else CREAM, pop(t, v + tt, 0.35))
+        ctx.restore()
 
 
 def sc_anniv(ctx, t, lt, R):
@@ -377,12 +438,19 @@ def sc_anniv(ctx, t, lt, R):
 
 
 def sc_end(ctx, t, lt, R):
+    """Tagline card only. No Ama here: she appears only in the opening clip and the sign-off (Ricardo's rule, guide section 12)."""
     V = R.V
-    E.brand_bg(ctx, t)
-    ama(ctx, t, R.SC['end'] + 0.05, 600, H + 40, 1100)
+    cream(ctx, t)
+    b = pop(lt, 0.1, 0.3)
+    if b > 0:
+        bw = text_w(ctx, MSG, SANS, 60, True) + 68
+        ctx.save(); ctx.translate(540, 470); S(ctx, min(b, 1.1)); ctx.rotate(0.03)
+        say(ctx, -bw / 2, -62, 1.0, MSG, TEAL, (1, 1, 1), 'l', size=60)
+        ctx.restore()
     s_ = pop(t, V['l16'] + 0.1, 0.4)
     if s_ > 0:
-        ctx.save(); ctx.translate(540, 470); S(ctx, s_); ctx.rotate(-0.03)
+        ctx.save(); ctx.translate(540, 840); S(ctx, s_ * 1.12); ctx.rotate(-0.03)
+        rrect(ctx, -430, -90, 860, 200, 30); col(ctx, (0, 0, 0), 0.25); ctx.fill()
         rrect(ctx, -430, -100, 860, 200, 30); col(ctx, PAPER); ctx.fill_preserve(); col(ctx, INK); ctx.set_line_width(8); ctx.stroke()
         text(ctx, "Everything has", 0, -10, TITLE, 64, INK, align='c')
         text(ctx, "a backstory.", 0, 64, TITLE, 64, TERRA, align='c')
@@ -401,18 +469,24 @@ def DIPS(R):
 def sfx(R, X):
     V = R.V
     for i in range(8): X.add(X.blip(1100 + 80 * (i % 3), .06), 0.25 + i * 0.32, .05)            # message pings
-    X.add(X.whoosh(.8), V['l2'] + 0.4, .2)
+    X.add(X.thump(240, .12), V['l0'] + HOOK_MERRY_AT, .25)
+    X.add(X.whoosh(.5), V['l1'] - 0.2, .2)
+    X.add(X.thump(90, .3), V['l1'] + 0.95, .3)
+    X.add(X.whoosh(.5), V['l2'] - 0.2, .2)
+    for s_, dt, y_, r_ in NO_LINES: X.add(X.thump(110, .25), V['l2'] + dt + 0.05, .28)
     X.add(X.whoosh(.6), R.SC['title'] - 0.2, .25)
-    X.typing(V['l4'] + 4.0, R.end('l4') - 0.6, 10, .09)
+    X.typing(V['l4'] + 5.5, V['l4'] + 6.9, 11, .09)
+    X.add(X.whoosh(1.0), V['l4'] + 7.05, .25)
     for k, m in enumerate((79, 84)): X.add(X.bell(X.midi(m), .8), V['l5'] + 0.6 + k * .1, .06)        # message received
     X.add(X.thump(240, .12), V['l5'] + 2.0, .2)
     X.add(X.thump(70, .3), V['l6'] + 2.3, .3)
+    X.add(X.thump(90, .3), V['l7'] + 4.6, .3)
     for i in range(5): X.add(X.click(.03, 1200, 6000, 200), V['l8'] + 0.8 + i * 0.42, .15)          # key presses
     for i in range(3): X.add(X.thump(220, .1), V['l9'] + 2.4 + i * 0.5, .2)
     X.add(X.click(.05, 2000, 8000, 80), V['l10'] + 1.2, .15)                                         # camera click
     for i in range(5): X.add(X.blip(1000 + 120 * (i % 2), .06), V['l11'] + 0.4 + i * 0.6, .05)
     X.add(X.whoosh(1.2), V['l12'] + 2.0, .2)
     for i in range(3): X.add(X.blip(900, .06), V['l13'] + [0.2, 2.5, 4.4][i], .06)
-    for i in range(3): X.add(X.thump(220, .1), V['l14'] + [3.0, 4.3, 5.4][i], .2)
+    for i in range(3): X.add(X.thump(220, .1), V['l14'] + [3.0, 4.15, 5.4][i], .2)
     X.add(X.thump(90, .35), V['l15'] + 2.7, .4)
     for k, m in enumerate((74, 78, 81, 86)): X.add(X.bell(X.midi(m), 1.2), R.LT + .05 + k * .1, .035)

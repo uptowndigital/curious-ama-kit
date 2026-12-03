@@ -229,6 +229,13 @@ def _word_cues(R):
     """Word-pop caption chunks: 1-3 words, timed by character share of each line, key word flagged."""
     keys = {k.lower() for k in getattr(R.ep, 'KEYWORDS', ())}
     out = []
+    # real word timings from align_words.py (words.json in the work dir) when they match the script; else character share
+    WJ = None
+    wp = os.path.join(R.wd, 'words.json')
+    if os.path.exists(wp):
+        WJ = json.load(open(wp))
+        if [w['text'] for w in WJ] != [w for k, _ in sorted(R.V.items(), key=lambda kv: kv[1]) for w in R.TEXT[k].split()]: WJ = None
+    wi = 0
     for key, t0 in sorted(R.V.items(), key=lambda kv: kv[1]):
         words = R.TEXT[key].split()
         weights = [len(w) + 2 for w in words]; tot = sum(weights); d = R.DUR[key] * 0.96
@@ -240,13 +247,17 @@ def _word_cues(R):
         if cur: chunks.append(cur)
         tt = t0; i = 0
         for ch in chunks:
-            dd = d * sum(weights[i:i + len(ch)]) / tot; i += len(ch)
+            dd = d * sum(weights[i:i + len(ch)]) / tot
+            if WJ:                                                      # chunk runs from its first word's start to its last word's end
+                tt = max(t0, WJ[wi + i]['startMs'] / 1000 - 0.04); dd = max(0.18, WJ[wi + i + len(ch) - 1]['endMs'] / 1000 - tt)
+            i += len(ch)
             clean = [w.strip('“”"\'.,!?:;…()').lower() for w in ch]
             k = next((j for j, c in enumerate(clean) if c in keys), None)
             if k is None:
                 cand = [(len(c), j) for j, c in enumerate(clean) if c not in STOP and len(c) >= 5]
                 k = max(cand)[1] if cand else None
             out.append((tt, tt + dd, ch, k)); tt += dd
+        wi += len(words)
     return [(a, (out[n + 1][0] if n + 1 < len(out) and out[n + 1][0] - b < 0.35 else b + 0.2), ch, k) for n, (a, b, ch, k) in enumerate(out)]
 
 
