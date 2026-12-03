@@ -5,7 +5,8 @@ from gfx import *
 import pilot as P
 import episode as E
 from pilot import text, text_w, font, pop, grain, vignette, stick, INK, CREAM, PAPER, FOREST, GOLD, GOLD_HI, TERRA, TEAL, SANS, TITLE, HAND, MONO, SEPIA_INK
-from series import chip, wrap, stamp, label, S, ama, W, H, warm_bg, reactor
+from series import chip, wrap, stamp, label, S, ama, W, H, warm_bg
+import geo
 from eps.eliza import bubble, phone, say
 
 SLUG = 'CuriousAma_Ep_FirstText'
@@ -18,7 +19,7 @@ SO_GAP = 0.8
 MSG = "Merry Christmas"          # 15 characters incl. the space; shown without punctuation (brief)
 
 LINES = [
-    ("l0", "The first text message ever sent was just two words.", 0.1, "hook"),
+    ("l0", "The first text message ever was just two words: “Merry Christmas.”", 0.1, "hook"),
     ("l1", "Imagine going an entire day without sending a text message.", 0.45, None),
     ("l2", "No group chats. No pictures. Not even a quick message saying you're running late.", 0.2, None),
     ("l3", "Well, it all started with just 15 characters.", 0.5, "title"),
@@ -33,7 +34,7 @@ LINES = [
     ("l12", "Today, we can share life's biggest moments with someone on the other side of the planet in seconds.", 0.4, "globe"),
     ("l13", "Businesses communicate with customers. Doctors send appointment reminders. Families stay connected across continents.", 0.3, "uses"),
     ("l14", "Texting didn't just change how we use our phones. It changed how we communicate, how we work and how we maintain relationships.", 0.4, "changed"),
-    ("l15", "And it all began with a simple holiday greeting… sent 34 years ago today.", 0.5, "anniv"),
+    ("l15", "And it all began with a simple holiday greeting… sent on December third, nineteen ninety-two.", 0.5, "anniv"),
     ("l16", "Everything has a backstory.", 0.35, "end"),
 ]
 SEGMAP = {"l1": [0, 0], "l2": [1, 3], "l3": [4, 4], "l4": [5, 6], "l5": [7, 8], "l6": [9, 10], "l7": [11, 12], "l8": [13, 13],
@@ -136,6 +137,7 @@ def cream(ctx, t=0.0): warm_bg(ctx, t, 'paper')
 
 
 # ---------------------------------------------------------------- scenes
+HOOK_MERRY_AT = 3.0              # seconds into l0 where "Merry Christmas" starts (forced alignment)
 HOOK_MSGS = [("Group chat: 12 new", 'l'), ("photo.jpg", 'r'), ("running 5 min late!", 'r'), ("lol", 'l'), ("Movie tonight?", 'l'),
              ("omw", 'r'), ("Happy birthday!!", 'l'), ("see you soon", 'r')]
 
@@ -156,7 +158,15 @@ def sc_hook(ctx, t, lt, R):
         else: say(ctx, 280, y, min(a, 1.0), m, hx('#E8DFCC'), INK, 'l', size=36)
     if gone > 0.95:
         text(ctx, "No messages", 540, 840, SANS, 44, INK, 0.5 * ss(0.95, 1.0, gone), align='c', bold=True)
-    chip(ctx, 540, 270, "The first text ever: 2 words", 46, GOLD, INK, 1.0 - ss(V['l1'], V['l1'] + 0.3, t))
+    out = 1.0 - ss(V['l1'], V['l1'] + 0.3, t)
+    k = pop(t, V['l0'] + HOOK_MERRY_AT, 0.4) * out                  # the reveal lands on "Merry Christmas"
+    if k > 0.02:
+        col(ctx, (0, 0, 0), 0.35 * k); ctx.rectangle(0, 0, W, H); ctx.fill()      # dim the busy phone
+        ctx.save(); ctx.translate(540, 820); S(ctx, 0.6 + 0.4 * min(k, 1.15)); ctx.rotate(-0.03)
+        bw = text_w(ctx, "Merry Christmas", SANS, 84, True) + 68
+        say(ctx, -bw / 2, -74, min(k, 1.0), "Merry Christmas", TEAL, (1, 1, 1), 'l', size=84)
+        ctx.restore()
+    chip(ctx, 540, 270, "The first text ever:", 46, GOLD, INK, out)
 
 
 def sc_pc(ctx, t, lt, R):
@@ -176,7 +186,6 @@ def sc_pc(ctx, t, lt, R):
               accent=hx('#5A6E8C'), hair='short', look=(-10, 4), mouth='smile', ink=SEPIA_INK, head_fill=hx('#F4E7CB'))
         label(ctx, "Neil Papworth, 22 (drawn)", 800, 1255, a, size=28)
     label(ctx, "Dramatization", 540, 1290, 0.85, size=26)
-    reactor(ctx, t, R.SC['pc'] + 0.6, 185, 1310, 380, beats=[V['l4'] + 4.0])
 
 
 def sc_orbitel(ctx, t, lt, R):
@@ -188,7 +197,6 @@ def sc_orbitel(ctx, t, lt, R):
     if s_ > 0:
         chip(ctx, 620, 1110, "15 characters", 56, GOLD, INK, s_)
     chip(ctx, 540, 290, "Message received", 46, CREAM, INK, pop(t, V['l5'] + 0.6, 0.35))
-    reactor(ctx, t, R.SC['orbitel'] + 0.3, 185, 1310, 380, beats=[V['l5'] + 0.9])
 
 
 def sc_noreply(ctx, t, lt, R):
@@ -204,7 +212,6 @@ def sc_noreply(ctx, t, lt, R):
             ctx.move_to(740, 1000); ctx.line_to(840, 1080); ctx.move_to(840, 1000); ctx.line_to(740, 1080)
             col(ctx, TERRA, k); ctx.set_line_width(16); ctx.set_line_cap(cairo.LINE_CAP_ROUND); ctx.stroke()
     label(ctx, "Richard Jarvis, Vodafone: phones could only receive texts", 540, 290, ss(lt, lt + 0.3, 1.0), size=28)
-    reactor(ctx, t, R.SC['noreply'], 185, 1310, 380, beats=[V['l6'] + 2.3])
 
 
 def sc_limit(ctx, t, lt, R):
@@ -219,7 +226,6 @@ def sc_limit(ctx, t, lt, R):
     text(ctx, f"{n} / 160", 540, 880, TITLE, 120, INK, align='c')
     text(ctx, "characters", 540, 960, SANS, 44, INK, 0.7, align='c', bold=True)
     label(ctx, "Standard GSM text limit", 600, 1100, ss(V['l7'] + 2.0, V['l7'] + 2.3, t), size=28)
-    reactor(ctx, t, R.SC['limit'] + 0.4, 185, 1310, 380, beats=[R.end('l7') - 0.2])
 
 
 def sc_keypad(ctx, t, lt, R):
@@ -300,27 +306,38 @@ def sc_smart(ctx, t, lt, R):
 
 
 def sc_globe(ctx, t, lt, R):
+    """Real coastlines (Natural Earth) on a slowly turning globe; a message flies New York -> Lagos along the great circle."""
     V = R.V
     navy(ctx, t, 'night')
-    cx, cy, r = 540, 760, 330
-    circle(ctx, cx, cy, r); col(ctx, hx('#1E5A8C')); ctx.fill()
-    ctx.save(); circle(ctx, cx, cy, r); ctx.clip()
-    rng = random.Random(4)
-    for i in range(9):
-        x = cx + ((i * 140 + t * 40) % 900) - 450; y = cy + rng.uniform(-250, 250)
-        ellipse(ctx, x, y, rng.uniform(60, 130), rng.uniform(40, 90)); col(ctx, hx('#3E8F5A')); ctx.fill()
-    ctx.restore()
-    circle(ctx, cx, cy, r); col(ctx, CREAM, 0.6); ctx.set_line_width(5); ctx.stroke()
-    # message arc between two phones
-    k = ss(V['l12'] + 2.0, V['l12'] + 3.2, t)
-    ax, ay, bx, by = 230, 1080, 850, 460
-    rrect(ctx, ax - 45, ay - 80, 90, 160, 16); col(ctx, INK); ctx.fill()
-    rrect(ctx, bx - 45, by - 80, 90, 160, 16); col(ctx, INK); ctx.fill()
+    cx, cy, r = 540, 760, 340
+    lon0 = lerp(-55, -20, ss(R.SC['globe'], R.SC['uses'], t)); lat0 = 18
+    geo.globe(ctx, cx, cy, r, lon0, lat0)
+    A, B = (40.7, -74.0, "New York"), (6.5, 3.4, "Lagos")
+    path = geo.great_circle(A[0], A[1], B[0], B[1], 60)
+    k = ss(V['l12'] + 1.8, V['l12'] + 3.4, t)
+    pts = []
+    for i, (la, lo) in enumerate(path):
+        x, y, vis = geo.project(la, lo, cx, cy, r, lon0, lat0)
+        f = i / (len(path) - 1); lift = 1 + 0.22 * math.sin(math.pi * f)
+        pts.append((cx + (x - cx) * lift, cy + (y - cy) * lift))
     if k > 0:
-        px = lerp(ax, bx, k); py = lerp(ay, by, k) - 260 * math.sin(math.pi * k)
-        rrect(ctx, px - 50, py - 35, 100, 70, 20); col(ctx, GOLD_HI); ctx.fill()
-        poly(ctx, [(px - 30, py + 5), (px, py - 18), (px + 30, py + 5)]); col(ctx, INK); ctx.fill()
-    chip(ctx, 540, 290, "In seconds", 54, GOLD, INK, pop(t, V['l12'] + 3.2, 0.35))
+        m = max(2, int(len(pts) * k))
+        ctx.move_to(*pts[0])
+        for q in pts[1:m]: ctx.line_to(*q)
+        col(ctx, GOLD_HI, 0.9); ctx.set_line_width(6); ctx.set_dash([14, 10]); ctx.stroke(); ctx.set_dash([])
+        px, py = pts[m - 1]
+        if k < 0.9:
+            rrect(ctx, px - 46, py - 32, 92, 64, 18); col(ctx, CREAM); ctx.fill()
+            poly(ctx, [(px - 28, py + 6), (px, py - 14), (px + 28, py + 6)]); col(ctx, INK); ctx.fill()
+    for j, (la, lo, name) in enumerate((A, B)):
+        x, y, vis = geo.project(la, lo, cx, cy, r, lon0, lat0)
+        if not vis: continue
+        pulse = (t * 1.2 + j * 0.5) % 1
+        circle(ctx, x, y, 10 + 30 * pulse); col(ctx, GOLD_HI, 0.6 * (1 - pulse)); ctx.set_line_width(4); ctx.stroke()
+        circle(ctx, x, y, 11); col(ctx, GOLD_HI); ctx.fill_preserve(); col(ctx, INK); ctx.set_line_width(3); ctx.stroke()
+        label(ctx, name, x, y - 42, 1.0, size=28)
+    chip(ctx, 540, 290, "In seconds", 54, GOLD, INK, pop(t, V['l12'] + 3.4, 0.35))
+    label(ctx, "Coastlines: Natural Earth", 540, 1170, 0.7, size=22)
 
 
 def sc_uses(ctx, t, lt, R):
@@ -337,7 +354,6 @@ def sc_uses(ctx, t, lt, R):
         text(ctx, m, -370, 40, SANS, 40, INK, bold=True)
         ctx.restore()
     label(ctx, "Fictional messages", 600, 1250, 0.8, size=26)
-    reactor(ctx, t, R.SC['uses'] + 0.3, 185, 1310, 380, beats=[V['l13'] + 2.5, V['l13'] + 4.4])
 
 
 def sc_changed(ctx, t, lt, R):
@@ -357,7 +373,7 @@ def sc_anniv(ctx, t, lt, R):
     navy(ctx, t, 'spot')
     orbitel(ctx, 540, 640, 1.0, t, MSG, glow=0.5 + 0.2 * math.sin(t * 3))
     stamp(ctx, t, V['l15'] + 1.6, 540, 1010, "DEC 3, 1992", fill=GOLD, ink=INK, size=86, w=620, rot=-0.04)
-    chip(ctx, 540, 1190, "34 years ago today", 58, TERRA, CREAM, pop(t, V['l15'] + 2.8, 0.35))
+    chip(ctx, 540, 1190, "3 weeks before Christmas", 54, TERRA, CREAM, pop(t, V['l15'] + 2.8, 0.35))
 
 
 def sc_end(ctx, t, lt, R):
