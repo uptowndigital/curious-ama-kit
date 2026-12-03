@@ -189,6 +189,120 @@ def _scene_title_still(ctx, t, lt, R):
     if lt < 0.2: col(ctx, (1, 0.96, 0.85), 1 - lt / 0.2); ctx.paint()
 
 
+
+# ---------------------------------------------------------------- section 12 style helpers (script guide, Dec 2026)
+STOP = set("the a an and or but of to in on at for with from by as is was were be it its it's that this these those you your we our us i he she they them his her their my me just very so can could would will".split())
+
+
+def warm_bg(ctx, t, kind='paper'):
+    """Warm, textured full-colour backgrounds (guide section 12): paper, spot (spotlit wall), wall (window light), night."""
+    if kind == 'paper':
+        vgrad(ctx, 0, 0, H, [(0, hx('#F7E9CC')), (0.6, hx('#EDD5A8')), (1, hx('#E2C08A'))])
+        rng = random.Random(7)
+        for i in range(120):                                             # paper fibres
+            x, y = rng.uniform(0, W), rng.uniform(0, H); L = rng.uniform(20, 70); an = rng.uniform(0, 3.14)
+            ctx.move_to(x, y); ctx.line_to(x + L * math.cos(an), y + L * math.sin(an))
+        col(ctx, hx('#B98E55'), 0.10); ctx.set_line_width(2); ctx.stroke()
+        P.grain(ctx, t, 0.07); P.vignette(ctx, (0.45, 0.25, 0.08), 0.35, 600, 1250)
+    elif kind == 'spot':
+        vgrad(ctx, 0, 0, H, [(0, hx('#3B2530')), (1, hx('#22161D'))])
+        g = cairo.RadialGradient(540, 700, 40, 540, 760, 760)
+        g.add_color_stop_rgba(0, 1.0, 0.84, 0.58, 0.55); g.add_color_stop_rgba(1, 1.0, 0.84, 0.58, 0.0)
+        ctx.set_source(g); ctx.paint()
+        P.grain(ctx, t, 0.08); P.vignette(ctx, (0.05, 0.02, 0.03), 0.55, 520, 1150)
+    elif kind == 'wall':
+        vgrad(ctx, 0, 0, H, [(0, hx('#2F6F6C')), (1, hx('#1F4E4E'))])
+        for i in range(8):                                               # wallpaper stripes
+            ctx.rectangle(i * 140, 0, 60, H); col(ctx, (1, 1, 1), 0.035); ctx.fill()
+        ctx.save(); ctx.translate(820, 360); ctx.rotate(-0.12)          # soft window light
+        poly(ctx, [(-160, -260), (160, -260), (300, 700), (-60, 700)]); col(ctx, hx('#FFE7B8'), 0.10); ctx.fill(); ctx.restore()
+        P.grain(ctx, t, 0.07); P.vignette(ctx, (0.02, 0.08, 0.08), 0.45, 560, 1200)
+    else:   # night: deep warm plum-blue with a desk-lamp glow
+        vgrad(ctx, 0, 0, H, [(0, hx('#1E2140')), (1, hx('#3A2440'))])
+        g = cairo.RadialGradient(300, 1100, 30, 300, 1100, 900)
+        g.add_color_stop_rgba(0, 1.0, 0.72, 0.40, 0.30); g.add_color_stop_rgba(1, 1.0, 0.72, 0.40, 0.0)
+        ctx.set_source(g); ctx.paint()
+        P.grain(ctx, t, 0.08); P.vignette(ctx, (0.03, 0.02, 0.06), 0.5, 560, 1200)
+
+
+_RX = {}
+
+
+def _reactor_surface(idx):
+    if idx not in _RX:
+        files = sorted(os.listdir('op_ama'))
+        name = files[min(idx, len(files) - 1)]
+        from PIL import Image
+        import numpy as np
+        im = np.array(Image.open(os.path.join('op_ama', name)).convert('RGBA')).astype(float)
+        im = im[: int(im.shape[0] * 0.62)]                                  # waist-up crop
+        a = im[..., 3:4] / 255.0; pm = np.concatenate([im[..., [2, 1, 0]] * a, im[..., 3:4]], -1).astype(np.uint8)
+        _RX[idx] = cairo.ImageSurface.create_for_data(bytearray(pm.tobytes()), cairo.FORMAT_ARGB32, im.shape[1], im.shape[0])
+    return _RX[idx]
+
+
+REACT_CALM, REACT_EXCITED = 12, 88       # frames of the keyed opening clip: smiling side-glance / excited look-up
+
+
+def reactor(ctx, t, t_in, x, bottom, h, beats=(), side='l'):
+    """Ama as a small corner reactor (guide section 12): waist-up, pops in at t_in, bounces to her excited pose on each beat.
+    Uses the keyed opening frames (run the 'opening' command first); stays hidden if they're missing."""
+    if not os.path.isdir('op_ama'): return
+    s_in = pop(t, t_in, 0.4)
+    if s_in <= 0: return
+    hot = [b for b in beats if b <= t < b + 1.3]
+    surf = _reactor_surface(REACT_EXCITED if hot else REACT_CALM)
+    bounce = 1 + (0.08 * math.sin(min(1, (t - hot[-1]) / 0.35) * math.pi) if hot else 0)
+    sc = h / surf.get_height() * s_in * bounce
+    ctx.save(); ctx.translate(x, bottom); ctx.rotate(0.03 * math.sin(t * 1.7)); ctx.scale(sc * (-1 if side == 'r' else 1), sc)
+    ctx.set_source_surface(surf, -surf.get_width() / 2, -surf.get_height()); ctx.paint()
+    ctx.restore()
+
+
+def _word_cues(R):
+    """Word-pop caption chunks: 1-3 words, timed by character share of each line, key word flagged."""
+    keys = {k.lower() for k in getattr(R.ep, 'KEYWORDS', ())}
+    out = []
+    for key, t0 in sorted(R.V.items(), key=lambda kv: kv[1]):
+        words = R.TEXT[key].split()
+        weights = [len(w) + 2 for w in words]; tot = sum(weights); d = R.DUR[key] * 0.96
+        chunks, cur = [], []
+        for w in words:
+            cur.append(w)
+            if len(cur) == 3 or len(" ".join(cur)) >= 13 or w[-1] in ',.?!:;…”':
+                chunks.append(cur); cur = []
+        if cur: chunks.append(cur)
+        tt = t0; i = 0
+        for ch in chunks:
+            dd = d * sum(weights[i:i + len(ch)]) / tot; i += len(ch)
+            clean = [w.strip('“”"\'.,!?:;…()').lower() for w in ch]
+            k = next((j for j, c in enumerate(clean) if c in keys), None)
+            if k is None:
+                cand = [(len(c), j) for j, c in enumerate(clean) if c not in STOP and len(c) >= 5]
+                k = max(cand)[1] if cand else None
+            out.append((tt, tt + dd, ch, k)); tt += dd
+    return [(a, (out[n + 1][0] if n + 1 < len(out) and out[n + 1][0] - b < 0.35 else b + 0.2), ch, k) for n, (a, b, ch, k) in enumerate(out)]
+
+
+def wordpop_captions(R, ctx, t):
+    if not hasattr(R, '_wc'): R._wc = _word_cues(R)
+    for (a, b, ch, k) in R._wc:
+        if a <= t < b:
+            size = 84
+            while size > 54 and text_w(ctx, " ".join(ch), SANS, size, True) > 820: size -= 4
+            sp = text_w(ctx, " ", SANS, size, True)
+            ws = [text_w(ctx, w, SANS, size, True) for w in ch]
+            total = sum(ws) + sp * (len(ch) - 1)
+            sc = 1 + 0.15 * (1 - ss(a, a + 0.12, t))
+            ctx.save(); ctx.translate(510, 1400); ctx.scale(sc, sc)
+            x = -total / 2
+            for j, w in enumerate(ch):
+                P.text_outline(ctx, w, x + ws[j] / 2, 0, SANS, size, GOLD_HI if j == k else (1, 1, 1), 1.0)
+                x += ws[j] + sp
+            ctx.restore()
+            return
+
+
 # ---------------------------------------------------------------- timeline
 class Run:
     def __init__(self, ep, workdir='.'):
@@ -243,7 +357,8 @@ class Run:
         fn(ctx, t, t - t0, self)
         for n, s in self.SCENES[1:]:
             if s - 0.12 < t < s: col(ctx, (1, 0.97, 0.88), ss(s - 0.12, s, t) * 0.8); ctx.paint()
-        self.captions(ctx, t)
+        if getattr(self.ep, 'CAPTION_STYLE', 'lines') == 'wordpop': wordpop_captions(self, ctx, t)
+        else: self.captions(ctx, t)
         return surf
 
     def srt(self, path):
