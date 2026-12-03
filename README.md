@@ -36,3 +36,4 @@ Ricardo picked this style to replace stick figures. Use engine/people.py for eve
 Everyone blinks automatically; pass `blinks=` to land a blink on a beat (a slow double blink after a punchline works well).
 Blinks only read in a medium shot (scale ~1.5, clipped above the caption zone); plan one or two per episode. See eps/sms.py (sc_pc, sc_noreply).
 New people are dicts: skin, hair, hs ('short' bowl cut, 'puffs', 'long', 'bald'), shirt, pants.
+No explanatory notes on screen ("Drawn, not a photo", "Dramatization", "Fictional messages"): only license-required credits, name cards and story labels. Every script gets one or two chuckle moments with a visual gag. Both rules: script guide section 13.

@@ -63,6 +63,7 @@ Information for its own sake doesn't stick. If a viewer forgets the episode as s
 | **Turn** | ~15–20 s | The surprising part: the twist, the mistake, the hidden reason. |
 | **Payoff** | ~15 s | What it led to, ideally connecting to today. |
 | **Takeaway** | ~5 s | One sentence the viewer can repeat. |
+| *Chuckle* | 1–2 per episode | A light, funny beat placed inside the Setup, Turn or Payoff (section 13). Not a separate segment. |
 | **Comment question** | ~4 s | Invites a story, not a yes/no. |
 | *"Stay curious."* | | Added in production from a pre-recorded line. Leave it out of the voice script. |
 
@@ -179,6 +180,8 @@ PRONUNCIATION NOTES: <names + phonetic spellings>
 - [ ] One story-sharing comment question
 - [ ] 150–200 words, years written as words, stage directions about once per beat
 - [ ] Photos listed with licenses
+- [ ] One or two chuckle moments, each marked with its visual gag (section 13)
+- [ ] No on-screen notes that explain the obvious (section 13)
 
 ## 12. Visual and packaging style (Dec 2026, learned from @fashion_autopsy)
 Fashion Autopsy (1.87K subs) got 745K views on ONE Short ("Why Is Pink For Girls? It Wasn't Always"); the rest get 1.6K-18K.
@@ -214,3 +217,38 @@ The topic and title did that, not polish. Apply to every episode from Dec 3, 202
 - Street-level or city maps can use OpenStreetMap outlines, with the credit "© OpenStreetMap contributors" on screen.
 - Use these tools only when the scene needs them; they're tools in the toolbox, not a default.
 - Remotion was piloted on Ep 05 (first 32 s). Keep the pycairo engine for episodes; consider Remotion for text/chart-heavy or long-form pieces.
+
+## 13. Humor and on-screen notes (Dec 3, 2026, Ricardo's rules from Ep 05)
+
+### Find the funny
+Interesting is the floor. If viewers chuckle, they stay. Every script should have one or two light, funny moments.
+
+- **Where the humor comes from:** the true story itself. Look for the irony, the awkward detail or the thing that sounds absurd today
+  (the first text could not be answered, because the phone could only receive). Do not invent facts to get a laugh.
+- **Ways to land it:**
+  - Understatement or a dry aside from Ama ("No pressure.").
+  - A modern comparison the viewer lives with ("the original 'left on read'").
+  - A visual gag: a character's slow double blink, a deadpan stare, a prop doing something silly, a stamp landing on the punchline.
+- **Write the gag into the script package.** For each funny beat, add a one-line visual note under the line
+  (for example: "Neil waits. Reply button gets crossed out. Slow double blink."), so production stages it instead of guessing.
+- **Give it room.** Leave a short pause after the punchline. The blink or reaction happens in the pause, not under the next line.
+- **Stage direction:** mark the line [playful] or [deadpan]. One per joke, never both jokes in a row with the same delivery.
+- **Limits:** one or two moments, not a comedy routine. Kind, never mean. No jokes about real people's looks or failures, no stereotypes,
+  nothing that needs a disclaimer. On a serious topic, keep it to one gentle moment or none.
+- **Test:** would a 10-year-old and their parent both smile? If it only works for one of them, rewrite it.
+
+### On-screen notes: stop explaining the obvious
+The show is a cartoon, and viewers know it. Do not put explanatory notes on screen.
+
+- **Never use:** "Drawn, not a photo", "(drawn)", "Dramatization", "Fictional messages", "Generic phone (drawn)" or anything like them.
+- **Keep only what is required or what teaches:**
+  - Photo and map credits that a license requires (archival photo credits, "© OpenStreetMap contributors"), small and unobtrusive.
+  - Name cards, dates and places that are part of the story ("Neil Papworth · 22 · software engineer", "England · December 3, 1992").
+  - Big labelled props from section 12.
+- **Accuracy is handled in the script, not with labels.** Hedge contested claims in the narration (section 7), and do not put invented
+  quotes in a real person's mouth. If a scene would mislead without a note, change the scene.
+- Sources and credits still go in the production notes and the YouTube description.
+
+### People
+Humans are drawn in style E (flat modern, blinking eyes) with engine/people.py, not stick figures. See the README.
+
