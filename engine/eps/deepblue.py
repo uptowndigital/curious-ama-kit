@@ -1,4 +1,4 @@
-"""Curious Ama · "The Computer That Beat the World Chess Champion" (Deep Blue, 1996–1997)."""
+"""Curious Ama · "The Computer That Beat the Chess Champion" (Deep Blue, 1997). Rewritten 2026-12-03 around the game-1 bug, the cheating accusation and Kasparov's human+computer idea."""
 import math, random, os
 import cairo
 from gfx import *
@@ -10,7 +10,7 @@ from eps.eliza import bubble
 
 SLUG = 'CuriousAma_Ep_DeepBlue'
 TITLE_LINES = [("The Computer", 'ink'), ("That Beat the", 'ink'), ("Chess Champion", 'terra')]
-QUESTION = "Who taught you to play chess?"
+QUESTION = "Coolest problem AI helped you solve?"
 SO_GAP = 0.8
 ASSETS = os.path.join(KIT, 'engine', 'assets', 'history')
 PH_DB = os.path.join(ASSETS, 'deep-blue-chm.jpg')
@@ -18,34 +18,35 @@ PH_GK = os.path.join(ASSETS, 'kasparov-1988.jpg')
 GLYPH = "DejaVu Sans"
 
 LINES = [
-    ("a1", "The world chess champion beat this computer.", 0.12, "hook"),
-    ("a2", "One year later… it came back for revenge.", 0.2, None),
-    ("a3", "This is the rematch that made headlines in 1997.", 0.5, "title"),
-    ("b1", "Rewind to 1996.", 0.45, "y1996"),
-    ("b2", "Garry Kasparov faced IBM's Deep Blue.", 0.2, None),
-    ("b3", "Deep Blue won the very first game!", 0.3, None),
-    ("b4", "But Kasparov came back and won the match, four to two.", 0.3, None),
-    ("c1", "So IBM's team, including Feng-hsiung Hsu, Murray Campbell and Joe Hoane, upgraded the machine.", 0.55, "team"),
-    ("c2", "Special chess chips helped it check about 200 million positions every second, then score which moves looked best.", 0.45, "search"),
-    ("d1", "May, 1997. New York.", 0.6, "rematch"),
-    ("d2", "After five games, the match was tied.", 0.3, None),
-    ("d3", "On May 11, in game six, Kasparov resigned.", 0.45, None),
-    ("d4", "Deep Blue won, three and a half to two and a half.", 0.3, None),
-    ("e1", "Remember our checkers episode?", 0.6, "compare"),
-    ("e2", "Games gave researchers a clear way to test machines.", 0.2, None),
-    ("e3", "But Deep Blue did just one thing: play chess.", 0.3, None),
-    ("e4", "Today's AI can write stories and make pictures.", 0.3, None),
-    ("e5", "Deep Blue couldn't even say hello.", 0.25, None),
-    ("q1", "Who taught you to play chess?", 0.6, "question"),
-    ("q2", "Tell me the story in the comments.", 0.4, None),
+    ("a1", "A computer beat the world chess champion…", 0.12, "hook"),
+    ("a2", "…and the game of chess was never the same.", 0.2, None),
+    ("a3", "Here's how it happened.", 0.5, "title"),
+    ("b1", "May, 1997. New York.", 1.6, "rematch"),
+    ("b2", "World champion Garry Kasparov sits down for a rematch with IBM's Deep Blue.", 0.2, None),
+    ("b3", "He'd beaten it just one year before.", 0.2, None),
+    ("c1", "Game one. Kasparov is winning.", 0.5, "game1"),
+    ("c2", "Then Deep Blue plays a move that makes no sense.", 0.2, None),
+    ("c3", "Kasparov may have figured a move that weird must be genius, like the machine saw something he couldn't.", 0.4, "genius"),
+    ("c4", "Years later, a Deep Blue engineer said it was likely a bug.", 0.45, None),
+    ("d1", "In game two, Kasparov gave up in a position experts later found he could have saved.", 0.55, "game2"),
+    ("d2", "He was so rattled, he accused IBM of secretly having a human help.", 0.35, "accuse"),
+    ("d3", "IBM said no.", 0.2, None),
+    ("e1", "Deep Blue won the match.", 0.5, "result"),
+    ("e2", "The first time a computer beat a reigning world champion in a match.", 0.2, None),
+    ("f1", "But here's the twist.", 0.6, "twist"),
+    ("f2", "Kasparov didn't quit on computers.", 0.2, None),
+    ("f3", "A year later, he invented a new kind of chess: a human and a computer on the same team.", 0.3, None),
+    ("g1", "Today, players from beginners to world champions train with a computer partner.", 0.45, "today"),
+    ("g2", "And that's how most of us use AI now. Not against it. With it.", 0.3, None),
+    ("q1", "What's the coolest problem AI has helped you solve?", 1.0, "question"),
+    ("q2", "Drop it in the comments.", 0.3, None),
 ]
-SEGMAP = {"a1": [0, 0], "a2": [1, 2], "a3": [3, 3], "b1": [4, 4], "b2": [5, 5], "b3": [6, 6], "b4": [7, 7], "c1": [8, 9],
-          "c2": [10, 11], "d1": [12, 14], "d2": [15, 15], "d3": [16, 17], "d4": [18, 19], "e1": [20, 20], "e2": [21, 21],
-          "e3": [22, 23], "e4": [24, 24], "e5": [25, 25], "q1": [26, 26], "q2": [27, 27]}
+SEGMAP = {"a1": [0, 0], "a2": [1, 1], "a3": [2, 2], "b1": [3, 5], "b2": [6, 6], "b3": [7, 7], "c1": [8, 9], "c2": [10, 10],
+          "c3": [11, 12], "c4": [13, 13], "d1": [14, 15], "d2": [16, 17], "d3": [18, 18], "e1": [19, 19], "e2": [20, 20],
+          "f1": [21, 21], "f2": [22, 22], "f3": [23, 24], "g1": [25, 25], "g2": [26, 28], "q1": [29, 29], "q2": [30, 30]}
 
 NAVY0, NAVY1 = hx('#0C1A2E'), hx('#16304F')
 BLUE, BLUE_HI = hx('#1E64C8'), hx('#7FB2FF')
-DB_RESULTS_97 = ['L', 'W', 'D', 'D', 'D', 'W']      # 1997, from Deep Blue's side
 
 
 # ---------------------------------------------------------------- props
@@ -99,208 +100,243 @@ def tile(ctx, x, y, n, res, a=1.0, s=1.0):
 
 
 # ---------------------------------------------------------------- scenes
+def navy(ctx): vgrad(ctx, 0, 0, H, [(0, NAVY0), (1, NAVY1)])
+
+
+BOARD_POS = {(0, 6): '♜', (1, 3): '♛', (2, 5): '♚', (4, 2): '♙', (5, 6): '♔', (6, 0): '♖', (6, 4): '♕', (3, 7): '♟', (2, 1): '♟', (4, 5): '♘'}
+
+
+def board_with_pieces(ctx, x0, y0, sq, t, rook_move=0.0, flash=0.0):
+    mini_board(ctx, x0, y0, sq, CREAM, hx('#3D5A80'))
+    rrect(ctx, x0 - 10, y0 - 10, sq * 8 + 20, sq * 8 + 20, 10); col(ctx, INK); ctx.set_line_width(8); ctx.stroke()
+    for (c, r), ch in BOARD_POS.items():
+        if (c, r) == (0, 6): continue
+        white = ch in '♙♔♖♕♘'
+        piece(ctx, ch, x0 + c * sq + sq / 2, y0 + r * sq + sq * 0.82, sq * 0.85, (1, 1, 1) if white else hx('#1A1A1A'), outline=INK if white else CREAM)
+    # Deep Blue's (black) rook: slides from a7... to an odd square
+    k = ease_io(rook_move); c = lerp(0, 3, k); r = lerp(6, 7, k)
+    piece(ctx, '♜', x0 + c * sq + sq / 2, y0 + r * sq + sq * 0.82, sq * 0.85, hx('#1A1A1A'), outline=CREAM)
+    if flash > 0:
+        rrect(ctx, x0 + 3 * sq, y0 + 7 * sq, sq, sq, 6); col(ctx, TERRA, 0.5 * flash); ctx.fill()
+
+
+def eval_bar(ctx, x, y, h, v, a=1.0):
+    """v in [-1, 1]: + favours white (Kasparov)."""
+    rrect(ctx, x, y, 44, h, 10); col(ctx, hx('#1A1A1A'), a); ctx.fill()
+    hw = h * (0.5 + 0.45 * v)
+    rrect(ctx, x, y + h - hw, 44, hw, 10); col(ctx, (1, 1, 1), a); ctx.fill()
+
+
 def sc_hook(ctx, t, lt, R):
     V = R.V
-    vgrad(ctx, 0, 0, H, [(0, NAVY0), (1, NAVY1)])
+    navy(ctx)
     radial_glow(ctx, 760, 760, 600, BLUE, 0.35)
     cabinet(ctx, 780, 880, 0.78, t)
-    # player silhouette at the board (left)
     ctx.save(); ctx.translate(260, 900)
     circle(ctx, 0, -230, 80); col(ctx, hx('#05080D')); ctx.fill()
     poly(ctx, [(-150, 170), (-120, -120), (120, -120), (150, 170)]); ctx.fill()
     ctx.restore()
     ctx.rectangle(60, 1080, 960, 30); col(ctx, hx('#2A1A10')); ctx.fill()
-    chess_clock(ctx, 540, 1000, 0.62, t)
+    chess_clock(ctx, 420, 1000, 0.5, t)
+    # the champion's king tips over on "beat"
+    k = ss(V['a1'] + 0.9, V['a1'] + 1.6, t)
+    ctx.save(); ctx.translate(640, 1060); ctx.rotate(1.45 * ease_io(k)); piece(ctx, '♔', 0, 0, 150, (1, 1, 1)); ctx.restore()
     chip(ctx, 540, 300, "CHAMPION vs. COMPUTER", 58, CREAM, INK, 1.0)
-    # 1996 result appears, then REMATCH
-    a = ss(V['a1'] + 0.8, V['a1'] + 1.1, t) * (1 - ss(V['a2'] - 0.1, V['a2'] + 0.2, t))
-    label(ctx, "1996: Kasparov wins the match", 540, 440, a, size=40)
-    stamp(ctx, t, V['a2'] + 1.0, 540, 470, "REMATCH", fill=TERRA, ink=CREAM, size=96, w=600, rot=-0.06)
+    stamp(ctx, t, V['a2'] + 1.2, 540, 500, "NEVER THE SAME", fill=BLUE, ink=(1, 1, 1), size=84, w=820, rot=-0.05)
     label(ctx, "Dramatization", 160, 1180, 0.9, size=28)
     grain(ctx, t, 0.05)
 
 
-def sc_1996(ctx, t, lt, R):
-    V = R.V
-    vgrad(ctx, 0, 0, H, [(0, NAVY0), (1, NAVY1)])
-    chip(ctx, 540, 280, "Philadelphia · February 1996", 46, CREAM, INK, pop(lt, 0.15, 0.35))
-    a = pop(t, V['b2'] + 0.1, 0.4)
-    if a > 0:
-        photo(ctx, PH_GK, 300, 640, 380, 440, a=min(1, a), rot=-0.03)
-        label(ctx, "Garry Kasparov, 1988", 300, 905, min(1, a), size=28)
-        label(ctx, "Photo: Rob Croes / Anefo, Nationaal Archief · CC0", 300, 950, min(1, a) * 0.9, size=20)
-        cabinet(ctx, 790, 760, 0.55, t)
-        label(ctx, "IBM Deep Blue (drawn)", 790, 950, min(1, a), size=28)
-        text(ctx, "vs", 610, 700, TITLE, 80, GOLD_HI, min(1, a), align='c')
-    # game 1 marker, then match card
-    a1 = ss(V['b3'] + 0.2, V['b3'] + 0.5, t) * (1 - ss(V['b4'] + 1.2, V['b4'] + 1.5, t))
-    tile(ctx, 540, 1150, 1, 'W', a1)
-    if a1 > 0: label(ctx, "Game 1 · Deep Blue wins", 540, 1275, a1, size=30)
-    s_ = pop(t, V['b4'] + 1.3, 0.4)
-    if s_ > 0:
-        ctx.save(); ctx.translate(540, 1160); S(ctx, s_)
-        rrect(ctx, -400, -110, 800, 220, 24); col(ctx, CREAM); ctx.fill_preserve(); col(ctx, INK); ctx.set_line_width(7); ctx.stroke()
-        text(ctx, "MATCH", 0, -45, SANS, 36, INK, 0.7, align='c', bold=True)
-        text(ctx, "Kasparov 4 – 2", 0, 50, TITLE, 76, TERRA, align='c')
-        ctx.restore()
-
-
-def sc_team(ctx, t, lt, R):
-    V = R.V
-    vgrad(ctx, 0, 0, H, [(0, NAVY0), (1, NAVY1)])
-    photo(ctx, PH_DB, 540, 620, 640, 600, a=pop(lt, 0.1, 0.4), rot=0.02)
-    label(ctx, "Deep Blue on display, 2007 (cropped)", 540, 965, ss(0.3, 0.6, lt), size=28)
-    label(ctx, "Photo: James the photographer · CC BY 2.0", 540, 1010, ss(0.3, 0.6, lt) * 0.9, size=22)
-    a = ss(V['c1'] + 1.6, V['c1'] + 2.0, t)
-    if a > 0:
-        names = "Feng-hsiung Hsu · Murray Campbell · Joe Hoane"
-        rrect(ctx, 80, 1090, 920, 150, 20); col(ctx, CREAM, a); ctx.fill_preserve(); col(ctx, INK, a); ctx.set_line_width(5); ctx.stroke()
-        text(ctx, "IBM TEAM INCLUDED", 540, 1140, SANS, 30, INK, a * 0.7, align='c', bold=True)
-        text(ctx, names, 540, 1200, SANS, 34, INK, a, align='c', bold=True)
-    stamp(ctx, t, R.end('c1') - 0.9, 540, 300, "UPGRADED", fill=BLUE, ink=(1, 1, 1), size=80, w=560)
-
-
-def sc_search(ctx, t, lt, R):
-    V = R.V
-    vgrad(ctx, 0, 0, H, [(0, NAVY0), (1, NAVY1)])
-    t0 = V['c2']
-    # chip
-    s_ = pop(t, t0 + 0.2, 0.35)
-    if s_ > 0:
-        ctx.save(); ctx.translate(540, 360); S(ctx, s_)
-        rrect(ctx, -130, -130, 260, 260, 20); col(ctx, hx('#1A1F26')); ctx.fill_preserve(); col(ctx, GOLD); ctx.set_line_width(6); ctx.stroke()
-        for k in range(8):
-            ctx.rectangle(-150, -112 + k * 30, 20, 12); ctx.rectangle(130, -112 + k * 30, 20, 12)
-        col(ctx, GOLD); ctx.fill()
-        piece(ctx, "♞", 0, 50, 140, CREAM, outline=GOLD)
-        ctx.restore()
-    # move tree fans out then narrows
-    root = (540, 600)
-    fan = ss(t0 + 1.5, t0 + 3.5, t); narrow = ss(t0 + 5.2, t0 + 6.6, t)
-    rng = random.Random(3)
-    best = (2, 1)
-    for i in range(5):
-        x1 = 140 + i * 200; y1 = 820
-        a = fan * (1 - 0.8 * narrow * (i != best[0]))
-        if a <= 0.02: continue
-        ctx.move_to(*root); ctx.line_to(x1, y1); col(ctx, BLUE_HI, a); ctx.set_line_width(4); ctx.stroke()
-        circle(ctx, x1, y1, 16); col(ctx, BLUE_HI, a); ctx.fill()
-        for j in range(3):
-            x2 = x1 - 60 + j * 60; y2 = 1020
-            b = a * ss(0.4, 1.0, fan) * (1 - 0.8 * narrow * ((i, j) != best))
-            ctx.move_to(x1, y1); ctx.line_to(x2, y2); col(ctx, BLUE_HI, b); ctx.set_line_width(3); ctx.stroke()
-            circle(ctx, x2, y2, 10); col(ctx, BLUE_HI, b); ctx.fill()
-            sc = f"{rng.uniform(-2, 2):+.1f}" if (i, j) != best else "+1.4"
-            if b > 0.3: text(ctx, sc, x2, y2 + 46, MONO, 24, GOLD_HI if (i, j) == best else CREAM, b, align='c', bold=True)
-    if narrow > 0.5:
-        circle(ctx, 140 + best[0] * 200 - 60 + best[1] * 60, 1020, 24); col(ctx, GOLD_HI, narrow); ctx.set_line_width(6); ctx.stroke()
-    circle(ctx, *root, 22); col(ctx, GOLD); ctx.fill()
-    # counter
-    c = int(200_000_000 * ss(t0 + 2.0, t0 + 3.6, t))
-    if t > t0 + 2.0:
-        chip(ctx, 540, 1200, f"~{c:,} positions / second", 40, BLUE, (1, 1, 1), 1.0, outline=None)
-    label(ctx, "Illustrative move tree", 540, 270, 0.9, size=26)
-
-
 def sc_rematch(ctx, t, lt, R):
     V = R.V
-    vgrad(ctx, 0, 0, H, [(0, NAVY0), (1, NAVY1)])
-    chip(ctx, 540, 290, "New York · May 1997", 50, CREAM, INK, pop(lt, 0.2, 0.35))
-    for i, res in enumerate(DB_RESULTS_97):
-        tt = (V['d2'] + 0.1 + i * 0.3) if i < 5 else (V['d3'] + 1.6)
-        x = 220 + (i % 3) * 310; y = 560 + (i // 3) * 240
-        sc_ = pop(t, tt, 0.3)
-        tile(ctx, x, y, i + 1, res, a=min(1, sc_ * 3), s=max(sc_, 0.02))
-    # tied after five: 2.5 – 2.5
-    a = ss(V['d2'] + 1.8, V['d2'] + 2.1, t) * (1 - ss(V['d3'] + 0.3, V['d3'] + 0.6, t))
+    navy(ctx)
+    chip(ctx, 540, 280, "New York · May 1997", 50, CREAM, INK, pop(lt, 0.15, 0.35))
+    a = pop(t, V['b2'] + 0.1, 0.4)
     if a > 0:
-        rrect(ctx, 200, 1000, 680, 140, 20); col(ctx, CREAM, a); ctx.fill()
-        text(ctx, "Tied: 2½ – 2½", 540, 1092, TITLE, 64, INK, a, align='c')
-    s_ = pop(t, V['d4'] + 0.3, 0.4)
+        photo(ctx, PH_GK, 300, 660, 380, 440, a=min(1, a), rot=-0.03)
+        label(ctx, "Garry Kasparov, 1988", 300, 925, min(1, a), size=28)
+        label(ctx, "Photo: Rob Croes / Anefo, Nationaal Archief · CC0", 300, 970, min(1, a) * 0.9, size=20)
+        cabinet(ctx, 790, 780, 0.55, t)
+        label(ctx, "IBM Deep Blue (drawn)", 790, 970, min(1, a), size=28)
+        text(ctx, "vs", 610, 720, TITLE, 80, GOLD_HI, min(1, a), align='c')
+    chip(ctx, 540, 1170, "1996: Kasparov won, 4–2", 46, GOLD, INK, pop(t, V['b3'] + 0.2, 0.35))
+
+
+def sc_game1(ctx, t, lt, R):
+    V = R.V
+    navy(ctx)
+    chip(ctx, 540, 280, "Game 1", 52, CREAM, INK, pop(lt, 0.1, 0.35))
+    sq = 92; x0 = 540 - 4 * sq - 30; y0 = 400
+    board_with_pieces(ctx, x0, y0, sq, t, rook_move=ss(V['c2'] + 1.4, V['c2'] + 2.0, t), flash=ss(V['c2'] + 2.0, V['c2'] + 2.3, t))
+    eval_bar(ctx, x0 + 8 * sq + 30, y0, 8 * sq, lerp(0.2, 0.85, ss(V['c1'] + 0.6, V['c1'] + 1.8, t)))
+    a = ss(V['c2'] + 2.1, V['c2'] + 2.4, t)
+    if a > 0:
+        text(ctx, "??", x0 + 3.5 * sq, y0 + 7 * sq - 10, TITLE, 90, TERRA, a, align='c')
+        chip(ctx, 540, 1200, "A move that makes no sense", 44, TERRA, CREAM, pop(t, V['c2'] + 2.2, 0.35))
+    elif t > V['c1'] + 1.0:
+        chip(ctx, 540, 1200, "Kasparov is winning", 44, CREAM, INK, pop(t, V['c1'] + 1.0, 0.35))
+    label(ctx, "Illustrative position", 540, 1290, 0.85, size=24)
+
+
+def sc_genius(ctx, t, lt, R):
+    V = R.V
+    navy(ctx)
+    # Kasparov silhouette thinking, with a "genius?" thought cloud
+    ctx.save(); ctx.translate(320, 1000)
+    circle(ctx, 0, -230, 90); col(ctx, hx('#05080D')); ctx.fill()
+    poly(ctx, [(-170, 200), (-130, -120), (130, -120), (170, 200)]); ctx.fill()
+    ctx.restore()
+    a = ss(V['c3'] + 0.3, V['c3'] + 0.6, t) * (1 - ss(V['c4'] - 0.2, V['c4'] + 0.1, t))
+    if a > 0:
+        for (dx, dy, r) in ((420, 700, 18), (470, 640, 28)):
+            circle(ctx, dx, dy, r); col(ctx, CREAM, a); ctx.fill()
+        rrect(ctx, 400, 300, 520, 300, 120); col(ctx, CREAM, a); ctx.fill()
+        piece(ctx, '♜', 560, 520, 170, hx('#1A1A1A'), a=a, outline=GOLD)
+        text(ctx, "genius?", 760, 470, TITLE, 64, BLUE, a, align='c')
+        # little sparkles
+        for k in range(5):
+            an = t * 2 + k * 1.25; circle(ctx, 660 + 200 * math.cos(an), 450 + 110 * math.sin(an), 7); col(ctx, GOLD_HI, a); ctx.fill()
+    # reveal: it was likely a bug
+    s_ = pop(t, V['c4'] + 0.6, 0.4)
     if s_ > 0:
-        ctx.save(); ctx.translate(520, 1080); S(ctx, s_)
+        ctx.save(); ctx.translate(590, 470); S(ctx, s_); ctx.rotate(-0.05)
+        rrect(ctx, -260, -150, 520, 300, 30); col(ctx, TERRA); ctx.fill_preserve(); col(ctx, CREAM); ctx.set_line_width(8); ctx.stroke()
+        # bug icon
+        ellipse(ctx, -130, 0, 60, 80); col(ctx, CREAM); ctx.fill()
+        for sgn in (-1, 1):
+            for k in range(3):
+                ctx.move_to(-130 + sgn * 50, -40 + k * 40); ctx.line_to(-130 + sgn * 100, -60 + k * 50)
+        ctx.move_to(-150, -78); ctx.line_to(-170, -120); ctx.move_to(-110, -78); ctx.line_to(-90, -120)
+        col(ctx, CREAM); ctx.set_line_width(8); ctx.set_line_cap(cairo.LINE_CAP_ROUND); ctx.stroke()
+        text(ctx, "BUG", 90, 40, TITLE, 110, CREAM, align='c')
+        ctx.restore()
+        label(ctx, "Murray Campbell, Deep Blue team, interview (2012)", 540, 1210, s_, size=26)
+
+
+def sc_game2(ctx, t, lt, R):
+    V = R.V
+    navy(ctx)
+    chip(ctx, 540, 280, "Game 2", 52, CREAM, INK, pop(lt, 0.1, 0.35))
+    k = ss(V['d1'] + 1.2, V['d1'] + 2.0, t)
+    ctx.save(); ctx.translate(540, 820); ctx.rotate(1.45 * ease_io(k)); piece(ctx, '♔', 0, 0, 320, (1, 1, 1)); ctx.restore()
+    chip(ctx, 540, 1000, "Kasparov resigns", 46, CREAM, INK, pop(t, V['d1'] + 2.0, 0.35))
+    s_ = pop(t, V['d1'] + 3.4, 0.35)
+    if s_ > 0:
+        chip(ctx, 540, 1120, "Later analysis: he could have drawn", 40, GOLD, INK, s_)
+
+
+def sc_accuse(ctx, t, lt, R):
+    V = R.V
+    navy(ctx)
+    cabinet(ctx, 540, 900, 0.8, t, lights=0.6)
+    # a hidden human peeking out from behind the cabinet
+    a = ss(V['d2'] + 1.2, V['d2'] + 1.6, t) * (1 - ss(V['d3'], V['d3'] + 0.3, t))
+    if a > 0:
+        ctx.save(); ctx.translate(700 + 40 * a, 560)
+        circle(ctx, 0, 0, 60); col(ctx, hx('#E6C9A8'), a); ctx.fill()
+        circle(ctx, -18, -6, 7); circle(ctx, 18, -6, 7); col(ctx, INK, a); ctx.fill()
+        ctx.restore()
+        text(ctx, "?", 860, 520, TITLE, 140, GOLD_HI, a, align='c')
+        chip(ctx, 540, 300, "A human helping?", 52, GOLD, INK, a)
+    stamp(ctx, t, V['d3'] + 0.1, 540, 330, "IBM: NO", fill=CREAM, ink=INK, size=92, w=520, rot=0.05)
+    label(ctx, "Dramatization · IBM denied any human help during games", 540, 1240, 0.9, size=26)
+
+
+def sc_result(ctx, t, lt, R):
+    V = R.V
+    navy(ctx)
+    chip(ctx, 540, 290, "Final score", 50, CREAM, INK, pop(lt, 0.15, 0.35))
+    s_ = pop(t, V['e1'] + 0.2, 0.4)
+    if s_ > 0:
+        ctx.save(); ctx.translate(520, 640); S(ctx, s_)
         rrect(ctx, -400, -130, 800, 260, 24); col(ctx, BLUE); ctx.fill_preserve(); col(ctx, CREAM); ctx.set_line_width(7); ctx.stroke()
         text(ctx, "Deep Blue 3½", 0, -15, TITLE, 76, (1, 1, 1), align='c')
         text(ctx, "Kasparov 2½", 0, 80, TITLE, 60, CREAM, 0.85, align='c')
         ctx.restore()
-    if V['d3'] + 0.6 < t < V['d4'] + 0.3:       # resignation beat: king tips over
-        k = ss(V['d3'] + 0.6, V['d3'] + 1.4, t)
-        ctx.save(); ctx.translate(540, 1120); ctx.rotate(1.4 * ease_io(k))
-        piece(ctx, "♚", 0, 0, 220, CREAM, outline=INK); ctx.restore()
-        label(ctx, "Game 6 · May 11 · Kasparov resigns", 540, 1260, 1.0, size=30)
+    stamp(ctx, t, V['e2'] + 1.0, 540, 1020, "A FIRST", fill=GOLD, ink=INK, size=96, w=520, rot=-0.05)
 
 
-def sc_compare(ctx, t, lt, R):
+def sc_twist(ctx, t, lt, R):
     V = R.V
     vgrad(ctx, 0, 0, H, [(0, hx('#F6EAD2')), (1, hx('#EBD7B2'))])
-    # checker -> chess piece match cut
-    k = ss(V['e2'] - 0.2, V['e2'] + 0.3, t)
-    a0 = 1 - ss(V['e3'] - 0.2, V['e3'] + 0.2, t)
-    if a0 > 0:
-        ctx.save(); ctx.translate(540, 620)
-        if k < 0.5:
-            E.piece(ctx, 0, 0, 'r', 2.6 * (1 - 2 * k) + 0.05)
-        else:
-            piece(ctx, "♛", 0, 90, 320 * (2 * k - 1), hx('#2A2A2A'), a=a0, outline=GOLD)
+    stamp(ctx, t, V['f1'] + 0.3, 540, 320, "THE TWIST", fill=TERRA, ink=CREAM, size=84, w=620, rot=-0.04)
+    a = ss(V['f3'] + 0.6, V['f3'] + 1.0, t)
+    if a > 0:
+        chip(ctx, 540, 470, "1998 · “Advanced chess”", 46, GOLD, INK, pop(t, V['f3'] + 0.6, 0.35))
+        # human + laptop on the same side of the board
+        sq = 54; x0 = 540 - 4 * sq; y0 = 900
+        mini_board(ctx, x0, y0, sq, CREAM, FOREST)
+        stick(ctx, 330, 840, 0.75, pose=dict(ll1=1.4, rl1=1.4, ll2=-1.4, rl2=-1.4, la1=0.6, ra1=-0.9, ra2=-0.6, tilt=0.0), t=t,
+              accent=TEAL, hair='curl', look=(10, 4), mouth='smile')
+        ctx.save(); ctx.translate(760, 760)
+        rrect(ctx, -110, -80, 220, 150, 12); col(ctx, hx('#2B2E33')); ctx.fill()
+        rrect(ctx, -96, -66, 192, 122, 8); col(ctx, hx('#7FB2FF')); ctx.fill()
+        piece(ctx, '♞', 0, 40, 90, (1, 1, 1))
+        poly(ctx, [(-140, 70), (140, 70), (170, 100), (-170, 100)]); col(ctx, hx('#3A3E44')); ctx.fill()
         ctx.restore()
-        chip(ctx, 540, 960, "Games = clear tests", 46, TEAL, (1, 1, 1), pop(t, V['e2'] + 0.8, 0.35) * a0, outline=None)
-    # two panels
-    a1 = ss(V['e3'] - 0.1, V['e3'] + 0.3, t)
-    if a1 > 0:
-        rrect(ctx, 70, 290, 420, 640, 26); col(ctx, NAVY1, a1); ctx.fill_preserve(); col(ctx, INK, a1); ctx.set_line_width(6); ctx.stroke()
-        text(ctx, "Deep Blue", 280, 360, TITLE, 54, CREAM, a1, align='c')
-        mini_board(ctx, 128, 420, 38)
-        text(ctx, "Chess. Only chess.", 280, 830, SANS, 34, GOLD_HI, a1, align='c', bold=True)
-    a2 = ss(V['e4'] - 0.1, V['e4'] + 0.3, t)
-    if a2 > 0:
-        rrect(ctx, 520, 290, 420, 640, 26); col(ctx, PAPER, a2); ctx.fill_preserve(); col(ctx, INK, a2); ctx.set_line_width(6); ctx.stroke()
-        text(ctx, "Generative AI", 730, 360, TITLE, 46, INK, a2, align='c')
-        for i in range(5):
-            rrect(ctx, 565, 420 + i * 36, 330 - (i == 4) * 130, 16, 8); col(ctx, hx('#BFB29A'), a2); ctx.fill()
-        rrect(ctx, 565, 620, 330, 180, 16); col(ctx, hx('#9CC7C3'), a2); ctx.fill()
-        poly(ctx, [(585, 790), (670, 690), (740, 760), (800, 710), (880, 790)]); col(ctx, TEAL, a2); ctx.fill()
-        circle(ctx, 845, 660, 22); col(ctx, GOLD, a2); ctx.fill()
-        text(ctx, "Text, images & more", 730, 860, SANS, 32, INK, a2, align='c', bold=True)
-    a3 = ss(V['e5'] - 0.1, V['e5'] + 0.2, t)
-    if a3 > 0:
-        bubble(ctx, 120, 990, 330, 110, CREAM, ["Hello?"], INK, a=a3, tail='l', size=46)
-        bubble(ctx, 620, 1040, 300, 110, NAVY1, ["…"], CREAM, a=ss(V['e5'] + 0.6, V['e5'] + 0.8, t), tail='r', size=60)
+        chip(ctx, 540, 1240 - 0, "Same team", 54, TEAL, (1, 1, 1), pop(t, V['f3'] + 2.4, 0.35), outline=None)
+
+
+def sc_today(ctx, t, lt, R):
+    V = R.V
+    E.brand_bg(ctx, t)
+    # phone with a board and an engine panel
+    ctx.save(); ctx.translate(540, 760)
+    rrect(ctx, -250, -430, 500, 860, 60); col(ctx, hx('#111317')); ctx.fill()
+    rrect(ctx, -232, -412, 464, 824, 46); col(ctx, hx('#FBF8F0')); ctx.fill()
+    ctx.restore()
+    mini_board(ctx, 540 - 200, 420, 50, CREAM, hx('#3D5A80'))
+    eval_bar(ctx, 540 + 210 - 4, 420, 400, 0.3 + 0.2 * math.sin(t))
+    rrect(ctx, 330, 860, 420, 110, 20); col(ctx, hx('#E8DFCC')); ctx.fill()
+    text(ctx, "Best move: Nf3", 540, 930, MONO, 36, INK, align='c', bold=True)
+    chip(ctx, 330, 1060, "beginners", 40, CREAM, INK, pop(t, V['g1'] + 0.9, 0.3))
+    chip(ctx, 750, 1060, "champions", 40, GOLD, INK, pop(t, V['g1'] + 2.2, 0.3))
+    # "Not against it. With it."
+    a = ss(V['g2'] + 2.2, V['g2'] + 2.5, t)
+    if a > 0:
+        col(ctx, hx('#0C1A2E'), 0.88 * a); ctx.paint()
+        text(ctx, "NOT against it.", 540, 620, TITLE, 84, CREAM, a, align='c')
+        ctx.move_to(260, 595); ctx.line_to(820, 595); col(ctx, TERRA, a); ctx.set_line_width(10); ctx.stroke()
+    stamp(ctx, t, V['g2'] + 3.3, 540, 820, "WITH IT.", fill=TEAL, ink=(1, 1, 1), size=110, w=560, rot=-0.04)
 
 
 def sc_question(ctx, t, lt, R):
     V = R.V
     E.brand_bg(ctx, t)
     ama(ctx, t, R.SC['question'] + 0.05, 600, H + 40, 1100)
-    s_ = pop(t, V['q1'] + 0.3, 0.4)
+    s_ = pop(t, V['q1'] + 0.4, 0.4)
     if s_ > 0:
-        ctx.save(); ctx.translate(540, 450); S(ctx, s_); ctx.rotate(-0.03)
-        mini_board(ctx, -160, -160, 40, CREAM, FOREST)
-        rrect(ctx, -170, -170, 340, 340, 8); col(ctx, INK); ctx.set_line_width(8); ctx.stroke()
-        piece(ctx, "♔", -60, 50, 130, (1, 1, 1)); piece(ctx, "♚", 70, 50, 130, hx('#222222'), outline=CREAM)
+        ctx.save(); ctx.translate(540, 470); S(ctx, s_); ctx.rotate(-0.03)
+        rrect(ctx, -330, -120, 660, 240, 30); col(ctx, PAPER); ctx.fill_preserve(); col(ctx, INK); ctx.set_line_width(8); ctx.stroke()
+        text(ctx, "Problem? Solved!", 0, -20, TITLE, 64, INK, align='c')
+        text(ctx, "with AI as a teammate", 0, 60, SANS, 38, TERRA, align='c', bold=True)
         ctx.restore()
 
 
-SCENES = {"hook": sc_hook, "y1996": sc_1996, "team": sc_team, "search": sc_search, "rematch": sc_rematch,
-          "compare": sc_compare, "question": sc_question}
+SCENES = {"hook": sc_hook, "rematch": sc_rematch, "game1": sc_game1, "genius": sc_genius, "game2": sc_game2,
+          "accuse": sc_accuse, "result": sc_result, "twist": sc_twist, "today": sc_today, "question": sc_question}
 
 
 def DIPS(R):
-    return [(R.end('d3') + 0.05, R.V['d4'] - 0.05)]
+    return [(R.end('d1') + 0.05, R.V['d2'] - 0.05)]
 
 
 def sfx(R, X):
     V = R.V
-    for i in range(int((R.end('a2')) * 1.0)): X.add(X.click(.03, 1500, 5000, 150), 0.2 + i * 1.0, .12, -.2)   # clock ticks
-    X.add(X.thump(90, .35), V['a2'] + 1.0, .45)                                   # REMATCH stamp
+    for i in range(int(R.end('a2'))): X.add(X.click(.03, 1500, 5000, 150), 0.2 + i * 1.0, .12, -.2)   # clock ticks
+    X.add(X.thump(70, .5), V['a1'] + 1.5, .35)                                    # king falls
+    X.add(X.thump(90, .35), V['a2'] + 1.2, .45)                                   # NEVER THE SAME
     X.add(X.whoosh(.6), R.SC['title'] - 0.2, .25)
-    X.add(X.thump(240, .12), V['b3'] + 0.2, .25)
-    X.add(X.thump(80, .4), V['b4'] + 1.3, .35)
-    X.add(X.thump(90, .35), R.end('c1') - 0.9, .4)                                # UPGRADED
-    for k in range(12): X.add(X.blip(900 + 60 * k, .04), V['c2'] + 2.0 + k * 0.13, .04)
-    for k, m in enumerate((76, 81)): X.add(X.bell(X.midi(m), .7), V['c2'] + 6.6 + k * .08, .06)
-    for i in range(5): X.add(X.thump(220, .1), V['d2'] + 0.1 + i * 0.3, .2)
-    X.add(X.thump(60, .6), V['d3'] + 1.4, .4)                                     # king falls
-    X.add(X.thump(240, .1), V['d3'] + 1.6, .25)
-    for k, m in enumerate((72, 76, 79, 84)): X.add(X.bell(X.midi(m), 1.0), V['d4'] + 0.3 + k * .08, .06)
-    X.add(X.blip(700, .1), V['e5'] + 0.6, .05)
+    X.add(X.thump(240, .12), V['b3'] + 0.2, .2)
+    X.add(X.whoosh(.5), V['c2'] + 1.4, .2); X.add(X.thump(200, .12), V['c2'] + 2.0, .25)
+    for k, m in enumerate((76, 81)): X.add(X.bell(X.midi(m), .7), V['c3'] + 0.5 + k * .08, .05)
+    X.add(X.thump(90, .35), V['c4'] + 0.6, .4)                                    # BUG
+    X.add(X.thump(60, .6), V['d1'] + 1.9, .4)                                     # king falls
+    X.add(X.thump(90, .35), V['d3'] + 0.1, .45)                                   # IBM: NO
+    X.add(X.thump(80, .4), V['e1'] + 0.2, .35)
+    X.add(X.thump(90, .35), V['e2'] + 1.0, .4)                                    # A FIRST
+    X.add(X.thump(90, .35), V['f1'] + 0.3, .4)                                    # THE TWIST
+    for k, m in enumerate((72, 76, 79)): X.add(X.bell(X.midi(m), .9), V['f3'] + 2.4 + k * .08, .05)
+    X.add(X.blip(1000, .06), V['g1'] + 0.9, .06); X.add(X.blip(1300, .06), V['g1'] + 2.2, .06)
+    X.add(X.thump(90, .35), V['g2'] + 3.3, .45)                                   # WITH IT
     for k, m in enumerate((74, 78, 81, 86)): X.add(X.bell(X.midi(m), 1.2), R.LT + .05 + k * .1, .035)
