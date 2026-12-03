@@ -315,7 +315,6 @@ def sc_abbrev(ctx, t, lt, R):
         ctx.save(); ctx.translate(x, y); S(ctx, s_); ctx.rotate(rot)
         chip(ctx, 0, 0, w, 64, [GOLD, TEAL, TERRA][i], INK if i == 0 else (1, 1, 1), 1.0)
         ctx.restore()
-    chip(ctx, 540, 1215, "early-2000s phone (drawn)", 34, PAPER, INK, pop(lt, 0.3, 0.3))
 
 
 def sc_mms(ctx, t, lt, R):
