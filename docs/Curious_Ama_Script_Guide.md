@@ -233,6 +233,8 @@ Interesting is the floor. If viewers chuckle, they stay. Every script should hav
   1. Name the true, odd thing in the story the joke is about. No truth, no joke.
   2. Write at least 10 different candidate lines for that beat, from different angles: understatement, a modern comparison,
      what a person in the scene would be thinking, taking something too literally, a visual-only gag with no line at all.
+     One angle that suits a history show is the pile-on: state the odd fact, show it, then stack one more true and
+     more absurd consequence on top ("It couldn't reply. Neither could anyone else's phone. For about a year.", only if the source backs it).
   3. Throw out anything the viewer can see coming, anything that is only a pun, and anything that sounds like a dad joke.
      Expect to keep about one in ten. If most of them survive, the bar is too low.
   4. Tighten the winner: cut every spare word and put the surprising word last, so the laugh lands at the end of the line.
