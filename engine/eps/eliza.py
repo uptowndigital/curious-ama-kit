@@ -1,4 +1,4 @@
-"""Curious Ama · "ChatGPT Wasn't the First Chatbot" (ELIZA, 1966)."""
+"""Curious Ama · "Why We Say 'Thank You' to Chatbots" (the ELIZA effect, 1966)."""
 import math, random, os
 import cairo
 from gfx import *
@@ -8,14 +8,15 @@ from pilot import text, text_w, pop, grain, vignette, stick, INK, CREAM, PAPER, 
 from series import chip, wrap, stamp, label, S, ama, W, H
 
 SLUG = 'CuriousAma_Ep_ELIZA'
-TITLE_LINES = [("ChatGPT Wasn't", 'ink'), ("the First", 'ink'), ("Chatbot", 'terra')]
-QUESTION = 'Ever said "thank you" to a chatbot?'
+TITLE_LINES = [("Why We Say", 'ink'), ("“Thank You” to", 'ink'), ("Chatbots", 'terra')]
+QUESTION = 'When did you last thank a chatbot?'
 SO_GAP = 0.8
 
 LINES = [
-    ("h1", "A chatbot so convincing, its creator got asked to leave the room…", 0.15, "hook"),
-    ("h2", "…in 1966?!", 0.12, None),
-    ("t1", "By the end of this, you'll know what made people feel heard by a machine.", 0.5, "title"),
+    ("k1", "Ever said “thank you” to a chatbot?", 0.12, "hook"),
+    ("k2", "Yeah… me too.", 0.6, None),
+    ("k3", "That's called the ELIZA effect, and it goes back to 1966.", 0.2, None),
+    ("t1", "Here's the story, and why it happens to all of us.", 0.5, "title"),
     ("c1", "Remember our checkers episode? A computer learned to play a game.", 0.4, "checkers"),
     ("m1", "At MIT, Joseph Weizenbaum tried something different:", 0.45, "mit"),
     ("m2", "could a computer hold a conversation?", 0.2, None),
@@ -29,13 +30,17 @@ LINES = [
     ("s3", "She knew it was just a program.", 0.25, None),
     ("s4", "After only a few exchanges, she asked him to leave the room.", 0.35, None),
     ("f1", "Today we call that the ELIZA effect:", 0.75, "effect"),
-    ("f2", "we feel understood when a machine asks the right question.", 0.2, None),
-    ("q1", "Have you ever caught yourself saying “thank you” to a chatbot?", 0.55, "question"),
-    ("q2", "Tell me in the comments.", 0.6, None),
+    ("f2", "when a machine starts to feel like someone, like it gets you.", 0.2, None),
+    ("f3", "And it didn't stay in 1966.", 0.45, None),
+    ("p1", "So next time a friend thanks their chatbot, you can tell them,", 0.55, "friends"),
+    ("p2", "“That's the ELIZA effect.”", 0.15, None),
+    ("q1", "When did you last catch yourself doing it?", 0.6, "question"),
+    ("q2", "Tell me in the comments.", 0.3, None),
 ]
-SEGMAP = {"h1": [0, 1], "h2": [2, 2], "t1": [3, 3], "c1": [4, 5], "m1": [6, 6], "m2": [7, 7], "e1": [8, 9], "x1": [10, 11],
+SEGMAP = {"c1": [4, 5], "m1": [6, 6], "m2": [7, 7], "e1": [8, 9], "x1": [10, 11],
           "x2": [12, 13], "r1": [14, 14], "r2": [15, 16], "s1": [17, 17], "s2": [18, 18], "s3": [19, 19], "s4": [20, 20],
-          "f1": [21, 21], "f2": [22, 22], "q1": [23, 23], "q2": [24, 24]}
+          }   # f1..q2 come from the second take (ending rewritten 2026-12-03): see TAILMAP
+# k1..k3 and t1 come from a third take (new opening, 2026-12-03). Line WAVs live in the episode's vo/ folder.
 
 USER_LINE = "I'M WORRIED ABOUT MY FAMILY"
 BOT_LINE = "TELL ME MORE ABOUT YOUR FAMILY"
@@ -191,26 +196,17 @@ def board(ctx, x0, y0, sq, t, slide=0.0):
 
 # ---------------------------------------------------------------- scenes
 def sc_hook(ctx, t, lt, R):
+    """Opens on the viewer's own habit: a chat where they've just typed 'Thank you!!'."""
     V = R.V
-    office_bg(ctx, t, 0.25)
-    # door on the right: creator walks out, door closes by the end of h1
-    t_out = V['h1'] + 1.2; t_close = R.end('h1') - 0.3
-    door(ctx, 760, 560, 250, 680, 1 - ss(t_close - 0.35, t_close, t), sign="PRIVATE", sign_a=ss(t_close, t_close + 0.2, t))
-    if t < t_close - 0.1:
-        k = ss(t_out, t_close - 0.2, t); wx = lerp(560, 900, k)
-        joe(ctx, wx, 1030, 0.95, t, pose=dict(ll1=0.4 * math.sin(t * 10) * (k > 0) + 0.15, rl1=-0.4 * math.sin(t * 10) * (k > 0) - 0.15,
-                                              ll2=0.0, rl2=0.0, la1=0.3, ra1=-0.3, tilt=0.05),
-            mouth='o' if k > 0 else 'smile', look=(10, 0))
-    # desk + teletype + typist
-    ctx.rectangle(40, 1060, 700, 40); col(ctx, hx('#6B4A2E')); ctx.fill_preserve(); col(ctx, SEPIA_INK); ctx.set_line_width(6); ctx.stroke()
-    n = (lt * 14) % (len(BOT_LINE) + 12)
-    teletype(ctx, 370, 900, 0.95, [("", "HOW DO YOU DO.", 99, SEPIA_INK), ("> ", BOT_LINE, n, SEPIA_INK)], t)
-    typist_back(ctx, 330, 1250, 0.85, t, turn=ss(V['h1'] + 0.6, V['h1'] + 1.0, t) * (1 - ss(t_close, t_close + 0.4, t)),
-                point=ss(V['h1'] + 0.7, V['h1'] + 1.1, t) * (1 - ss(t_close - 0.2, t_close + 0.2, t)))
-    # the hook text is on screen from the very first frame
-    chip(ctx, 540, 300, "A CHATBOT IN 1966?!", 64, GOLD, INK, 1.0 if t < 0.05 else 1 + 0.04 * math.sin(t * 6))
-    stamp(ctx, t, V['h2'] + 0.05, 540, 470, "1966", fill=TERRA, ink=CREAM, size=110, w=420, rot=0.06)
-    P.grain(ctx, t, 0.10); P.film_fx(ctx, t, 0.5); vignette(ctx, (0.2, 0.1, 0.04), 0.45, 520, 1200)
+    E.brand_bg(ctx, t)
+    phone(ctx, 540, 800, 560, 860, "Chatbot")
+    say(ctx, 790, 520, 1.0, "Thank you!!", TEAL, (1, 1, 1), 'r', size=50)            # on screen from frame 0
+    say(ctx, 290, 680, pop(t, V['k1'] + 1.0, 0.3), "Anytime!", hx('#E8DFCC'), INK, 'l', size=46)
+    chip(ctx, 540, 1180, "Me too!", 56, GOLD, INK, pop(t, V['k2'] + 0.05, 0.35) * (1 - ss(V['k3'] + 0.2, V['k3'] + 0.4, t)))
+    stamp(ctx, t, V['k3'] + 0.5, 540, 820, "THE ELIZA EFFECT", fill=GOLD, ink=INK, size=78, w=900, rot=-0.05)
+    stamp(ctx, t, R.end('k3') - 1.0, 540, 1150, "1966", fill=TERRA, ink=CREAM, size=100, w=380, rot=0.06)
+    if t < 0.12: chip(ctx, 540, 280, "Be honest…", 50, CREAM, INK, 1.0)
+    else: chip(ctx, 540, 280, "Be honest…", 50, CREAM, INK, 1 - ss(V['k3'], V['k3'] + 0.3, t))
 
 
 def sc_checkers(ctx, t, lt, R):
@@ -373,9 +369,9 @@ def sc_effect(ctx, t, lt, R):
     V = R.V
     vgrad(ctx, 0, 0, H, [(0, hx('#163F44')), (1, hx('#2F7D7A'))])
     stamp(ctx, t, V['f1'] + 0.5, 540, 360, "THE ELIZA EFFECT", fill=GOLD, ink=INK, size=78, w=900)
-    # paper cursor match-cuts to a modern chat cursor
-    k = ss(V['f2'] + 0.3, V['f2'] + 0.9, t)
-    ctx.save(); ctx.translate(540, 820)
+    # paper cursor match-cuts to a modern chat on "it didn't stay in 1966"
+    k = ss(V['f3'] + 0.3, V['f3'] + 0.9, t)
+    ctx.save(); ctx.translate(510, 760)
     if k < 1:
         rrect(ctx, -400, -130, 800, 260, 14); col(ctx, hx('#FBF6EA'), 1 - k); ctx.fill()
         text(ctx, "> TELL ME MORE", -350, 15, MONO, 54, SEPIA_INK, 1 - k, bold=True)
@@ -387,26 +383,58 @@ def sc_effect(ctx, t, lt, R):
         for i in range(3):
             circle(ctx, 90 + i * 60, 195, 14 + 4 * math.sin(t * 8 + i)); col(ctx, (1, 1, 1), k); ctx.fill()
     ctx.restore()
-    s_ = pop(t, V['f2'] + 1.4, 0.4)
-    if s_ > 0:
-        ctx.save(); ctx.translate(540, 1110); S(ctx, s_)
-        # heart
+    # "feels like someone": heart + chip, then "1966 -> today"
+    a = pop(t, V['f2'] + 0.6, 0.4) * (1 - ss(V['f3'] + 0.2, V['f3'] + 0.5, t))
+    if a > 0:
+        ctx.save(); ctx.translate(540, 1080); S(ctx, a)
         ctx.move_to(0, 40); ctx.curve_to(-110, -40, -60, -120, 0, -60); ctx.curve_to(60, -120, 110, -40, 0, 40)
         col(ctx, TERRA); ctx.fill_preserve(); col(ctx, INK); ctx.set_line_width(6); ctx.stroke()
         ctx.restore()
-        chip(ctx, 540, 1215, "We feel understood", 48, CREAM, INK, s_)
+        chip(ctx, 540, 1215, "It feels like someone", 48, CREAM, INK, a)
+    chip(ctx, 540, 1150, "1966  →  today", 56, GOLD, INK, pop(t, V['f3'] + 0.5, 0.35))
+
+
+def phone(ctx, cx, cy, w, h, title, a=1.0):
+    rrect(ctx, cx - w / 2 - 18, cy - h / 2 - 18, w + 36, h + 36, 70); col(ctx, hx('#111317'), a); ctx.fill()
+    rrect(ctx, cx - w / 2, cy - h / 2, w, h, 54); col(ctx, hx('#FBF8F0'), a); ctx.fill()
+    ctx.save(); rrect(ctx, cx - w / 2, cy - h / 2, w, h, 54); ctx.clip()
+    ctx.rectangle(cx - w / 2, cy - h / 2, w, 130); col(ctx, hx('#E8DFCC'), a); ctx.fill(); ctx.restore()
+    rrect(ctx, cx - 70, cy - h / 2 + 18, 140, 30, 15); col(ctx, hx('#111317'), a); ctx.fill()
+    text(ctx, title, cx, cy - h / 2 + 100, SANS, 34, INK, a, align='c', bold=True)
+
+
+def say(ctx, x, y, s_, words, fill, tc, side, size=42, name=None):
+    """Chat bubble anchored at its outer edge: side 'r' anchors the right edge at x, 'l' the left edge."""
+    if s_ <= 0: return
+    w = text_w(ctx, words, SANS, size, True) + 68; h = size + 64
+    x0 = x - w if side == 'r' else x
+    ctx.save(); ctx.translate(x0 + w / 2, y + h / 2); S(ctx, s_); ctx.translate(-w / 2, -h / 2)
+    if name: text(ctx, name, 18, -14, SANS, 28, INK, 0.6, bold=True)
+    bubble(ctx, 0, 0, w, h, fill, [words], tc, tail=side, size=size)
+    ctx.restore()
+
+
+def sc_friends(ctx, t, lt, R):
+    V = R.V
+    E.brand_bg(ctx, t)
+    phone(ctx, 510, 790, 700, 720, "Group chat")
+    say(ctx, 190, 600, pop(t, V['p1'] + 1.2, 0.3), "thanks chatbot, ur the best", hx('#E8DFCC'), INK, 'l', size=44, name="Jay")
+    say(ctx, 830, 800, pop(t, V['p2'] + 0.05, 0.35), "that's the ELIZA effect", TEAL, (1, 1, 1), 'r', size=46, name=None)
+    a = ss(V['p2'] + 0.9, V['p2'] + 1.2, t)
+    if a > 0: text(ctx, "Seen", 820, 960, SANS, 28, INK, 0.5 * a, align='r', bold=True)
+    chip(ctx, 540, 285, "Now you can call it out", 50, GOLD, INK, pop(t, V['p1'] + 0.2, 0.35))
 
 
 def sc_question(ctx, t, lt, R):
     V = R.V
     E.brand_bg(ctx, t)
     ama(ctx, t, R.SC['question'] + 0.05, 600, H + 40, 1100)
-    s_ = pop(t, V['q1'] + 0.9, 0.35)
+    s_ = pop(t, V['q1'] + 0.5, 0.35)
     if s_ > 0:
         ctx.save(); ctx.translate(340, 470); S(ctx, s_)
         bubble(ctx, -230, -70, 420, 120, TEAL, ["Thank you!"], (1, 1, 1), tail='r', size=50)
         ctx.restore()
-    s_ = pop(t, V['q1'] + 1.8, 0.35)
+    s_ = pop(t, V['q1'] + 1.3, 0.35)
     if s_ > 0:
         ctx.save(); ctx.translate(330, 700); S(ctx, s_)
         bubble(ctx, -250, -70, 500, 120, hx('#E8DFCC'), ["You're welcome!"], INK, tail='l', size=46)
@@ -414,18 +442,20 @@ def sc_question(ctx, t, lt, R):
 
 
 SCENES = {"hook": sc_hook, "checkers": sc_checkers, "mit": sc_mit, "eliza": sc_eliza, "exchange": sc_exchange,
-          "rules": sc_rules, "secretary": sc_secretary, "effect": sc_effect, "question": sc_question}
+          "rules": sc_rules, "secretary": sc_secretary, "effect": sc_effect, "friends": sc_friends,
+          "question": sc_question}
 
 
 def DIPS(R):
-    return [(R.end('r1') + 0.05, R.V['r2'] - 0.05)]
+    return [(R.end('k1') + 0.05, R.V['k2'] - 0.05), (R.end('r1') + 0.05, R.V['r2'] - 0.05)]
 
 
 def sfx(R, X):
     V = R.V
-    X.teletype(0.1, R.end('h1'), .07)
-    X.add(X.thump(70, .5), R.end('h1') - 0.3, .35)                       # door shuts
-    X.add(X.thump(90, .35), V['h2'] + 0.05, .45)                          # 1966 stamp
+    X.add(X.blip(900, .08), V['k1'] + 1.0, .07)
+    X.add(X.thump(240, .1), V['k2'] + 0.05, .2)
+    X.add(X.thump(80, .4), V['k3'] + 0.5, .45)                            # ELIZA EFFECT stamp
+    X.add(X.thump(90, .35), R.end('k3') - 1.0, .4)                         # 1966 stamp
     X.add(X.whoosh(.6), R.SC['title'] - 0.2, .25)
     X.add(X.whoosh(.5), R.end('c1') - 0.6, .2)                            # checker slides off
     X.typing(V['x1'] + 0.35, R.end('x1') - 0.1, 11, .10)
@@ -435,6 +465,8 @@ def sfx(R, X):
     X.add(X.thump(240, .1), V['r2'] + 3.8, .25)
     X.add(X.thump(70, .5), R.end('s4') + 0.35, .35)                       # door shuts
     X.add(X.thump(80, .4), V['f1'] + 0.5, .4)                             # stamp
-    for k in range(3): X.add(X.blip(1400 + 150 * k, .05), V['f2'] + 1.0 + k * .2, .05)
-    X.add(X.blip(1200, .08), V['q1'] + 0.9, .07); X.add(X.blip(900, .08), V['q1'] + 1.8, .07)
+    X.add(X.whoosh(.6), V['f3'] + 0.3, .2)
+    for k in range(3): X.add(X.blip(1400 + 150 * k, .05), V['f3'] + 0.9 + k * .2, .05)
+    X.add(X.blip(900, .08), V['p1'] + 1.2, .07); X.add(X.blip(1200, .08), V['p2'] + 0.05, .08)
+    X.add(X.blip(1200, .08), V['q1'] + 0.5, .07); X.add(X.blip(900, .08), V['q1'] + 1.3, .07)
     for k, m in enumerate((74, 78, 81, 86)): X.add(X.bell(X.midi(m), 1.2), R.LT + .05 + k * .1, .035)
