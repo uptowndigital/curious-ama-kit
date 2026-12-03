@@ -113,7 +113,74 @@ def title_card(ctx, lt, lines, y=470):
     ctx.restore()
 
 
+OPENING_CLIP = os.path.join(KIT, 'signoff', 'ama_opening_greenscreen.mp4')
+OPENING_OFF, OPENING_H = 0.6, 1540
+
+
+def key_opening(n, out_dir='op_ama'):
+    """Key the approved Higgsfield opening (pocket-watch glance) into RGBA frames: op_ama/0000.png ...
+    Same key and hair-spill cleanup as opening_comp.py."""
+    import numpy as np
+    from PIL import Image
+    from scipy import ndimage
+    os.makedirs(out_dir, exist_ok=True)
+    AH = OPENING_H; AW = int(AH * 720 / 1280)
+    raw = subprocess.run(['ffmpeg', '-loglevel', 'error', '-ss', f'{OPENING_OFF:.3f}', '-i', OPENING_CLIP, '-r', '30', '-f', 'rawvideo',
+                          '-pix_fmt', 'rgb24', '-s', f'{AW}x{AH}', '-'], capture_output=True).stdout
+    fr = np.frombuffer(raw, np.uint8).reshape(-1, AH, AW, 3)
+    KEY = fr[0, 8:40, 8:40].reshape(-1, 3).mean(0).astype(float)
+    for f in range(min(n, len(fr))):
+        im = fr[f].astype(float)
+        d = np.sqrt(((im - KEY) ** 2).sum(-1)); g = im[..., 1] - np.maximum(im[..., 0], im[..., 2])
+        a = np.clip(np.clip((d - 70) / 60, 0, 1) * np.clip((140 - g) / 60, 0, 1) + (g < 60), 0, 1)
+        a = np.minimum(a, ndimage.minimum_filter(a, 3))
+        edge = ndimage.binary_dilation(a < 0.98, iterations=3) & (a > 0)
+        im[..., 1] = np.where(edge, np.minimum(im[..., 1], np.maximum(im[..., 0], im[..., 2]) * 0.9), im[..., 1])
+        gd = im[..., 1] - np.maximum(im[..., 0], im[..., 2])
+        head = np.zeros_like(a, bool); head[:int(AH * 0.43)] = True
+        spk = ndimage.binary_dilation(((gd > 45) | (head & (gd > 8))) & (a > 0), iterations=1) & (a > 0)
+        if spk.any():
+            dark = ndimage.median_filter(im, size=(7, 7, 1))
+            rep = dark[spk].copy(); rep[:, 1] = np.minimum(rep[:, 1], np.maximum(rep[:, 0], rep[:, 2]) * 0.85); im[spk] = rep
+        Image.fromarray(np.dstack([im, a * 255]).astype(np.uint8), 'RGBA').save(os.path.join(out_dir, f'{f:04d}.png'))
+
+
+_OP = {}
+
+
+def opening_frame(f):
+    """Cairo surface for keyed opening frame f (holds the last frame), or None if op_ama/ isn't built."""
+    if not os.path.isdir('op_ama'): return None
+    if not _OP:
+        _OP['files'] = sorted(os.listdir('op_ama'))
+    files = _OP['files']
+    if not files: return None
+    name = files[min(f, len(files) - 1)]
+    if name not in _OP:
+        _OP.clear(); _OP['files'] = files
+        from PIL import Image
+        import numpy as np
+        im = np.array(Image.open(os.path.join('op_ama', name)).convert('RGBA')).astype(float)
+        a = im[..., 3:4] / 255.0; pm = np.concatenate([im[..., [2, 1, 0]] * a, im[..., 3:4]], -1).astype(np.uint8)
+        _OP[name] = cairo.ImageSurface.create_for_data(bytearray(pm.tobytes()), cairo.FORMAT_ARGB32, im.shape[1], im.shape[0])
+    return _OP[name]
+
+
 def scene_title(ctx, t, lt, R):
+    """~3 s opening title card: logo, episode title, and the animated Ama opening when op_ama/ exists (else the still)."""
+    E.brand_bg(ctx, t)
+    surf = opening_frame(int(round(lt * FPS)))
+    if surf is not None:
+        k = pop(lt, 0.0, 0.5); dy = 300 * (1 - min(1, k))                # slide up into frame
+        ctx.set_source_surface(surf, (W - surf.get_width()) / 2, H - surf.get_height() + dy); ctx.paint()
+    else:
+        ama(ctx, t, R.SC['title'] + 0.05, 540, H + 40, 1250)
+    E.logo_small(ctx, 540, 280, ss(0.1, 0.5, lt))
+    title_card(ctx, lt, R.ep.TITLE_LINES, 540)
+    if lt < 0.2: col(ctx, (1, 0.96, 0.85), 1 - lt / 0.2); ctx.paint()
+
+
+def _scene_title_still(ctx, t, lt, R):
     """~3 s opening title card: logo, episode title, Ama with her pocket watch (still image)."""
     E.brand_bg(ctx, t)
     E.logo_small(ctx, 540, 280, ss(0.1, 0.5, lt))
@@ -332,6 +399,9 @@ if __name__ == '__main__':
     elif cmd == 'signoff':
         subprocess.run([sys.executable, os.path.join(ENGINE, 'signoff_comp.py'), SIGNOFF_CLIP, str(R.SO), str(R.LT), str(R.END),
                         ep.QUESTION, 'signoff.mp4'], check=True, env=dict(os.environ, MOUTH='2.0', PYTHONPATH=ENGINE))
+    elif cmd == 'opening':
+        i = [n for n, _ in R.SCENES].index('title'); t0 = R.SCENES[i][1]; t1 = R.SCENES[i + 1][1]
+        key_opening(int((t1 - t0) * FPS) + 2); print('opening frames', len(os.listdir('op_ama')))
     elif cmd == 'sound':
         sound(R)
     elif cmd == 'master':
