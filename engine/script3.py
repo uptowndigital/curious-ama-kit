@@ -1,0 +1,31 @@
+"""Narration for "The Game That Taught Computers to Learn".
+(key, caption text, TTS text or None, gap before this line in seconds, scene starting at this line or None)"""
+LINES = [
+ ("k1", "In 1956, a computer played checkers on live TV, and IBM's stock jumped overnight.",
+        "In nineteen fifty-six, a computer played checkers on live TV, and IBM's stock jumped overnight.", 0.48, "tv"),
+ ("k2", "That game still explains the AI you use today.", None, 0.36, "title"),
+ ("k3", "Back then, computers only did exactly what they were told. Every step had to be written by hand.", None, 0.36, "rules"),
+ ("k4", "IBM researcher Arthur Samuel tried something different.", None, 0.36, "samuel"),
+ ("k5", "Instead of telling the computer the right moves, he gave it a way to keep score.", None, 0.25, None),
+ ("k6", "The program looked for clues on the board: how many pieces, how many kings, who controls the middle.", None, 0.36, "clues"),
+ ("k7", "Each clue got a number, a weight, for how much it mattered.", None, 0.25, None),
+ ("k8", "After each game, it adjusted those numbers.", None, 0.36, "adjust"),
+ ("k9", "Clues that led to wins counted more. Clues that led to losses counted less.", None, 0.25, None),
+ ("k10", "It even practiced against a copy of itself.", None, 0.36, "selfplay"),
+ ("k11", "It learned to play better than the man who wrote it.", None, 0.36, "better"),
+ ("k12", "In 1959, Samuel gave this idea a name: machine learning.", "In nineteen fifty-nine, Samuel gave this idea a name: machine learning.", 0.30, None),
+ ("k13", "Today's AI uses the same basic idea, at a massive scale.", None, 0.36, "scale"),
+ ("k14", "Instead of a few checkers clues, chatbots have billions of numbers, adjusted while practicing on huge amounts of text.", None, 0.25, None),
+ ("k15", "But here's the twist. Samuel's program had a clear scoreboard: win or lose.", None, 0.36, "twist"),
+ ("k16", "A chatbot's main practice is guessing the next word.", None, 0.25, None),
+ ("k17", "Peanut butter and…", "Peanut butter and...", 0.36, "jelly"),
+ ("k18", "Jelly.", None, 1.60, None),
+ ("k19", "Guess the next word well, and you sound great.", None, 0.36, "scoreboards"),
+ ("k20", "But sounding right and being right are different scoreboards.", None, 0.25, None),
+ ("k21", "That's why AI can say something wrong in a totally confident voice.", None, 0.36, "confident"),
+ ("k21b", "Newer AI tools can search and show their sources, and that helps a lot. But they can still slip.", None, 0.36, "sources"),
+ ("k22", "So use it like a practice partner: great for ideas and wording.", None, 0.36, "tips"),
+ ("k23", "For facts like names, dates and numbers, check the source, or ask AI to show you where it found it.", None, 0.25, None),
+ ("k24", "Stay curious.", None, 0.36, "signoff"),
+]
+TAIL = 4.6   # seconds after the last line

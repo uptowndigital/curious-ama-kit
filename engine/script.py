@@ -1,0 +1,23 @@
+# Narration (scratch voice). key -> (caption/spoken text, TTS text)
+LINES = [
+ ("c1", "Imagine AI sends you to a coffee shop that doesn't exist.", None),
+ ("c2", "By the end of this video, you'll know why that can happen, and when to double-check an answer.", None),
+ ("h1", "Let's rewind to the 1950s.", "Let's rewind to the nineteen-fifties."),
+ ("h2", "In 1956, researchers met at Dartmouth College in New Hampshire to explore what they called artificial intelligence.", "In nineteen fifty-six, researchers met at Dartmouth College in New Hampshire to explore what they called artificial intelligence."),
+ ("h3", "Around that time, IBM researcher Arthur Samuel was asking a smaller question.", None),
+ ("h4", "Could a computer get better at checkers by playing more games?", None),
+ ("h5", "His program could play against itself and improve at choosing moves.", None),
+ ("h6", "It's an early example of machine learning: getting better at one specific task through practice.", None),
+ ("m1", "Today's chatbots run on language models, which train on a different kind of task.", None),
+ ("m2", "They learn to predict what piece of text comes next.", None),
+ ("m3", "If I say, “peanut butter and…”", "If I say, peanut butter and..."),
+ ("m4", "Jelly! You probably guessed it.", None),
+ ("m5", "Learning patterns from a huge amount of text helps AI do things like write a thank-you note.", None),
+ ("m6", "But those same patterns can also produce a convincing description of a coffee shop that doesn't exist.", None),
+ ("m7", "It's predicting what sounds right. It isn't checking what's true.", None),
+ ("a1", "So, if AI helps you write a birthday message, judge it by how it sounds.", None),
+ ("a2", "But if it tells you a coffee shop closes at six, check the shop's own listing before you drive there.", None),
+ ("a3", "Let's try that again.", None),
+ ("a4", "No official listing? No trip.", None),
+ ("s1", "Stay curious.", None),
+]
