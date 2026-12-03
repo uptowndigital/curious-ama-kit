@@ -177,3 +177,32 @@ PRONUNCIATION NOTES: <names + phonetic spellings>
 - [ ] One story-sharing comment question
 - [ ] 150–200 words, years written as words, stage directions about once per beat
 - [ ] Photos listed with licenses
+
+## 12. Visual and packaging style (Dec 2026, learned from @fashion_autopsy)
+Fashion Autopsy (1.87K subs) got 745K views on ONE Short ("Why Is Pink For Girls? It Wasn't Always"); the rest get 1.6K-18K.
+The topic and title did that, not polish. Apply to every episode from Dec 3, 2026 on:
+
+**Topics and titles**
+- Prefer topics about something already in the viewer's hand or daily life, flipped with "it wasn't always this way"
+  (keyboard layout, the paper-plane Send icon, autocorrect, "thank you" to chatbots).
+- Title = a question people actually search + the twist in parentheses:
+  "Why Do Crocs Have Holes? (They Were Made For Boats)". First voiced line states the whole claim in 1-2 s.
+
+**Animation (engine)**
+- New scene or big visual change every 3-5 s; never a static screen.
+- Warm textured full-colour backgrounds per scene (paper grain, spotlight, window, wall), not flat fills.
+- Big labelled props: put the key noun on a tag/sign/card in the scene ("white dresses", "pink = girls").
+- Ama as a corner reactor during the story (waist-up, small, lower-left/right inside safe zone) with a signature prop
+  (pocket watch), reacting to beats, not only in the title and the question scene.
+  Ricardo is happy with Ama's HD look against the simple cartoon world: do NOT restyle her to match.
+
+**Captions**
+- Word-pop captions: 1-3 words at a time, chunky bold font, white with dark outline, no box,
+  the key word of each line in yellow (GOLD_HI). Still inside the safe zone (y ~1390, bottom 400 px clear).
+
+**Covers**
+- Test option alongside the title-card cover: the claim in 2-4 huge outlined words + a small series badge
+  "Curious Ama #NN". Ricardo still chooses; title-card cover remains the default unless he picks this.
+
+**Ending**
+- Close on the viewer, as already required: a one-line idea they keep ("That's the ELIZA effect").
