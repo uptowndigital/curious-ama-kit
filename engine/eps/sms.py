@@ -221,7 +221,6 @@ def sc_pc(ctx, t, lt, R):
             text(ctx, "Neil Papworth", 0, -8, TITLE, 58, INK, align='c')
             text(ctx, "22 · software engineer", 0, 48, SANS, 34, TERRA, align='c', bold=True)
             ctx.restore()
-        label(ctx, "Drawn, not a photo", 850, 1240, min(a, 1.0), size=24)
     if k > 0:
         x0, y0, x1, y1 = 380, 470, 1180, 300
         ex = lerp(x0, x1, ease_io(k)); ey = lerp(y0, y1, ease_io(k)) - 130 * math.sin(math.pi * k)
@@ -229,7 +228,6 @@ def sc_pc(ctx, t, lt, R):
         col(ctx, GOLD_HI, 0.9); ctx.set_line_width(7); ctx.set_dash([16, 12]); ctx.stroke(); ctx.set_dash([])
         envelope(ctx, ex, ey, 1.1)
         chip(ctx, 390, 1150, "SENT → to a mobile phone", 42, GOLD, INK, pop(t, v + 7.3, 0.3))
-    label(ctx, "Dramatization", 540, 1292, 0.85, size=24)
 
 
 def sc_orbitel(ctx, t, lt, R):
@@ -262,7 +260,6 @@ def sc_noreply(ctx, t, lt, R):
     people.person(ctx, 250, 1640, 1.5 * min(pop(lt, 0.15, 0.3), 1.0), people.NEIL, t, pose='stand', look=(1.0, -0.6) if not crossed else (0.0, 0.0),
                   mouth='smile' if not crossed else 'flat', brow=0.4 if not crossed else -0.2, blinks=(v + 2.75, v + 3.05), seed=1.9, face_dir=1 if not crossed else 0)
     ctx.restore()
-    label(ctx, "Neil (drawn)", 250, 872, 0.85 * min(pop(lt, 0.3, 0.3), 1.0), size=24)
     label(ctx, "Richard Jarvis, Vodafone: phones could only receive texts", 540, 290, ss(lt, lt + 0.3, 1.0), size=28)
 
 
@@ -361,7 +358,6 @@ def sc_smart(ctx, t, lt, R):
             for k in range(3): smiley(ctx, 650 + k * 70, y + 50, 28 * s_)
         else:
             say(ctx, 800 if side == 'r' else 280, y, s_, m, TEAL if side == 'r' else hx('#E8DFCC'), (1, 1, 1) if side == 'r' else INK, side, size=36)
-    label(ctx, "Fictional messages", 540, 1250, 0.8, size=26)
 
 
 def sc_globe(ctx, t, lt, R):
@@ -412,7 +408,6 @@ def sc_uses(ctx, t, lt, R):
         text(ctx, who, -370, -30, SANS, 32, TERRA, bold=True)
         text(ctx, m, -370, 40, SANS, 40, INK, bold=True)
         ctx.restore()
-    label(ctx, "Fictional messages", 600, 1250, 0.8, size=26)
 
 
 def sc_changed(ctx, t, lt, R):
