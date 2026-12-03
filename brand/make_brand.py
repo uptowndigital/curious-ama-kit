@@ -1,9 +1,11 @@
 BRAND_NAME = "Curious Ama"
 import sys, math, random, cairo
-sys.path.insert(0, '/home/claude/ep3v2')
+import os
+_KIT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(_KIT, 'engine'))
 from gfx import *
 from pilot import text, font, CREAM, GOLD_HI, TITLE, HAND
-A = '/home/claude/ama_assets/'
+A = os.path.join(_KIT, 'ama_images') + '/'
 def bg(c, W, H, cx, cy, R):
     g = cairo.LinearGradient(0, 0, 0, H)
     for p, h in ((0, '#163F44'), (0.55, '#2F7D7A'), (1, '#1B4E4C')): g.add_color_stop_rgb(p, *hx(h)[:3])
@@ -47,14 +49,14 @@ def img(c, f, x, y, h, fade=False):
     c.restore()
     return s.get_width() * k
 def out(W, H, name, draw):
-    s = cairo.ImageSurface(cairo.FORMAT_RGB24, W, H); c = cairo.Context(s); draw(c, W, H); s.write_to_png(f'/home/claude/brand/{name}.png')
+    s = cairo.ImageSurface(cairo.FORMAT_RGB24, W, H); c = cairo.Context(s); draw(c, W, H); s.write_to_png(f'{name}.png')
 
 # Profile photo 1080x1080 (shown as a circle): Ama's face centered
 def prof(c, W, H):
     bg(c, W, H, 540, 600, 620)
     h = 1010; w = 1312 * h / 1199          # whole hair inside the circle
     img(c, 'ama_bust_full_hair.png', 540 - w / 2 + 10, 95, h)
-out(1080, 1080, 'profile_1080', prof)
+if __name__ == '__main__': out(1080, 1080, 'profile_1080', prof)
 
 # YouTube banner 2560x1440, safe area 1546x423 centered (y 508..931)
 def yt(c, W, H):
@@ -62,7 +64,7 @@ def yt(c, W, H):
     img(c, 'ama_bust_full_hair.png', 1650, 505, 440, fade=True)
     logo(c, 1100, 690, 1.45)
     text(c, "History • Science • Art", 1100, 850, "Inter", 40, CREAM, .9, align='c', bold=True)
-out(2560, 1440, 'youtube_banner_2560x1440', yt)
+if __name__ == '__main__': out(2560, 1440, 'youtube_banner_2560x1440', yt)
 
 # Facebook cover 1640x856, key content in the centre (mobile-safe ~1280x624)
 def fb(c, W, H):
@@ -71,7 +73,7 @@ def fb(c, W, H):
     logo(c, 590, 400, 1.12)
     text(c, "History • Science • Art", 590, 560, "Inter", 40, CREAM, .9, align='c', bold=True)
     text(c, "Stay curious.", 590, 650, HAND, 64, GOLD_HI, 1, align='c')
-out(1640, 856, 'facebook_cover_1640x856', fb)
+if __name__ == '__main__': out(1640, 856, 'facebook_cover_1640x856', fb)
 
 # X / Twitter header 1500x500
 def x(c, W, H):
@@ -79,4 +81,4 @@ def x(c, W, H):
     img(c, 'ama_bust_full_hair.png', 980, 25, 480)
     logo(c, 700, 230, 1.2)
     text(c, "History • Science • Art", 700, 360, "Inter", 34, CREAM, .9, align='c', bold=True)
-out(1500, 500, 'x_header_1500x500', x)
+if __name__ == '__main__': out(1500, 500, 'x_header_1500x500', x)

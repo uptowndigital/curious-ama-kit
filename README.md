@@ -15,3 +15,15 @@ Voice: ElevenLabs "Ama v2 - The Curious Past", voice_id mOnRbBstOYXPCBrppN5x, mo
 - signoff: run with MOUTH=2.0 (her line starts 2.0 s into the clip).
 - signoff/ama_opening_greenscreen.mp4: animated opening (pocket watch glance). Approved clip (full puffs, no edge contact). Use engine/opening_comp.py with clip offset 0.6 (AMA_H=1540 default; HAIR_FRAC=0.43 removes green spill from the hair).
 - signoff/Ama_greenscreen_start_frame_9x16.png: start AND end image for every Higgsfield clip (full afro puffs, ~20% headroom, on green).
+
+## Episode runner (Dec 2026, used for ELIZA, Black Box and Deep Blue)
+New episodes no longer copy ep3.py. Write one module in engine/eps/<name>.py (LINES, SEGMAP, TITLE_LINES, QUESTION, SCENES,
+sfx, DIPS; see eps/eliza.py) and run everything from an episode work folder:
+1. One ElevenLabs take (no "Stay curious"; the kit line is used) -> raw.mp3; `ffmpeg -i raw.mp3 -af atempo=1.12 -ar 48000 -ac 1 vo_fast.wav`
+2. `python3 engine/segs.py vo_fast.wav` lists pause-split segments with a rough transcript; map them to line keys in SEGMAP.
+3. `python3 engine/split_vo.py vo_fast.wav map.json vo` writes vo/<key>.wav + durations.json.
+4. With PYTHONPATH=engine: `python3 -m series <ep> still 3.0 ...`, then `video`, `signoff`, `sound`, `master`, `wide`.
+5. `python3 brand/covers.py "Line 1" "Line 2" "Line 3" <prefix>` for the vertical cover + YouTube thumbnail.
+Fonts needed: Inter, Caprasimo, Caveat Brush, Lora, Courier 10 Pitch, DejaVu Sans (chess glyphs).
+engine/assets/history/ holds the licensed archival photos (credits in each episode's posting kit).
+Sign-off: comment question now appears 1.0 s after "Stay curious" and the end card holds 3.6 s.
