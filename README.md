@@ -27,3 +27,5 @@ sfx, DIPS; see eps/eliza.py) and run everything from an episode work folder:
 Fonts needed: Inter, Caprasimo, Caveat Brush, Lora, Courier 10 Pitch, DejaVu Sans (chess glyphs).
 engine/assets/history/ holds the licensed archival photos (credits in each episode's posting kit).
 Sign-off: comment question now appears 1.0 s after "Stay curious" and the end card holds 3.6 s.
+Opening: `python3 -m series <ep> opening` keys the approved pocket-watch clip into op_ama/ once per episode; the title scene then uses it (falls back to the still image if op_ama/ is missing).
+Script writing: docs/Curious_Ama_Script_Guide.md (the "why should I care" rule, structure, hooks, accuracy rules and the research hand-off template).
