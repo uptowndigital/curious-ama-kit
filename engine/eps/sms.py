@@ -262,7 +262,7 @@ def sc_noreply(ctx, t, lt, R):
     people.person(ctx, 250, 1640, 1.5 * min(pop(lt, 0.15, 0.3), 1.0), people.NEIL, t, pose='stand', look=(1.0, -0.6) if not crossed else (0.0, 0.0),
                   mouth='smile' if not crossed else 'flat', brow=0.4 if not crossed else -0.2, blinks=(v + 2.75, v + 3.05), seed=1.9, face_dir=1 if not crossed else 0)
     ctx.restore()
-    label(ctx, "Neil (drawn)", 250, 1270, 0.85, size=24)
+    label(ctx, "Neil (drawn)", 250, 872, 0.85 * min(pop(lt, 0.3, 0.3), 1.0), size=24)
     label(ctx, "Richard Jarvis, Vodafone: phones could only receive texts", 540, 290, ss(lt, lt + 0.3, 1.0), size=28)
 
 

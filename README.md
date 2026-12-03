@@ -29,3 +29,10 @@ engine/assets/history/ holds the licensed archival photos (credits in each episo
 Sign-off: comment question now appears 1.0 s after "Stay curious" and the end card holds 3.6 s.
 Opening: `python3 -m series <ep> opening` keys the approved pocket-watch clip into op_ama/ once per episode; the title scene then uses it (falls back to the still image if op_ama/ is missing).
 Script writing: docs/Curious_Ama_Script_Guide.md (the "why should I care" rule, structure, hooks, accuracy rules and the research hand-off template).
+
+## People (Dec 2026): style E, flat modern with blinking eyes
+Ricardo picked this style to replace stick figures. Use engine/people.py for every human in a scene, not pilot.stick:
+`people.person(ctx, x, ground_y, scale, people.NEIL, t, pose='stand'|'wave'|'type'|'point', look=(dx, dy), mouth='smile'|'flat'|'o'|'grin', brow=-1..1, blinks=(t1, t2), face_dir=-1|0|1)`.
+Everyone blinks automatically; pass `blinks=` to land a blink on a beat (a slow double blink after a punchline works well).
+Blinks only read in a medium shot (scale ~1.5, clipped above the caption zone); plan one or two per episode. See eps/sms.py (sc_pc, sc_noreply).
+New people are dicts: skin, hair, hs ('short' bowl cut, 'puffs', 'long', 'bald'), shirt, pants.
