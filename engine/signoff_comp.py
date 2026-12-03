@@ -6,7 +6,7 @@ import os, sys, subprocess, cairo
 import episode as E
 from gfx import *
 from pilot import text, text_outline, pop, SANS, GOLD, INK
-from ep2 import chip, wrap
+from series import chip, wrap
 clip, S, LT, END, Q, out = sys.argv[1], float(sys.argv[2]), float(sys.argv[3]), float(sys.argv[4]), sys.argv[5], sys.argv[6]
 FPS, W, H = 30, 1080, 1920
 MOUTH = float(os.environ.get('MOUTH', 1.74))   # when her line starts inside the Higgsfield clip
@@ -18,8 +18,8 @@ for f in range(n):
     s.write_to_png(f'so_bg/{f:04d}.png')
     s = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H); c = cairo.Context(s)
     E.logo_small(c, 520, 260, ss(S, S + 0.4, t), 0.85)
-    chip(c, 510, 1430, "Follow for more stories", 48, GOLD, INK, pop(t, LT + 1.1, 0.35))
-    a = ss(LT + 1.6, LT + 1.9, t)
+    chip(c, 510, 1430, "Follow for more stories", 48, GOLD, INK, pop(t, LT + 0.7, 0.35))
+    a = ss(LT + 1.0, LT + 1.3, t)
     if a > 0:
         lines = wrap(c, Q, SANS, 50, 760, True); h = 70 * len(lines) + 100
         text_outline(c, "COMMENT BELOW", 510, 1210 - h / 2 + 58, SANS, 38, GOLD, a)
