@@ -13,6 +13,5 @@ Voice: ElevenLabs "Ama v2 - The Curious Past", voice_id mOnRbBstOYXPCBrppN5x, mo
 - Brand name lives in one place: BRAND_NAME in engine/episode.py and brand/make_brand.py ("Curious Ama").
 - brand/covers.py "Line 1" "Line 2" "Line 3" makes the grid-safe vertical cover and the YouTube thumbnail.
 - signoff: run with MOUTH=2.0 (her line starts 2.0 s into the clip).
-- signoff/ama_opening_greenscreen.mp4: animated opening (pocket watch glance). Use engine/opening_comp.py with clip offset 0.6.
+- signoff/ama_opening_greenscreen.mp4: animated opening (pocket watch glance). Approved clip (full puffs, no edge contact). Use engine/opening_comp.py with clip offset 0.6 (AMA_H=1540 default; HAIR_FRAC=0.43 removes green spill from the hair).
 - signoff/Ama_greenscreen_start_frame_9x16.png: start AND end image for every Higgsfield clip (full afro puffs, ~20% headroom, on green).
-- The current opening clip has the afro puffs cropped at the top. Ricardo rejected it; it is replaced when he sends a new clip. Don't use it.

@@ -45,6 +45,11 @@ for f in range(n):
     a = np.minimum(a, ndimage.minimum_filter(a, 3))          # pull the edge in 1 px
     edge = ndimage.binary_dilation(a < 0.98, iterations=3) & (a > 0)
     im[..., 1] = np.where(edge, np.minimum(im[..., 1], np.maximum(im[..., 0], im[..., 2]) * 0.9), im[..., 1])
+    gd = im[..., 1] - np.maximum(im[..., 0], im[..., 2])                       # green specks trapped inside the hair
+    spk = ndimage.binary_dilation((gd > 45) & (a > 0), iterations=1) & (a > 0)
+    if spk.any():
+        dark = ndimage.median_filter(im, size=(7, 7, 1))
+        im[spk] = np.where((dark[spk][:, 1:2] - np.maximum(dark[spk][:, 0:1], dark[spk][:, 2:3])) > 30, [42, 26, 16], dark[spk])
     Image.fromarray(np.dstack([im, a * 255]).astype(np.uint8), 'RGBA').save(f'so_ama/{f:04d}.png')
 fc = "[0:v][1:v]overlay=(W-w)/2:H-h[b];[b][2:v]overlay=0:0,format=yuv420p[o]"
 subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-framerate', '30', '-i', 'so_bg/%04d.png', '-framerate', '30', '-i', 'so_ama/%04d.png',
