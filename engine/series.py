@@ -28,7 +28,7 @@ SIGNOFF_CLIP = os.path.join(KIT, 'signoff', 'ama_signoff_greenscreen.mp4')
 STAY_WAV = os.path.join(KIT, 'voice', 'Ama_v2_Stay_Curious_5s.wav')
 STAY_ONSET = 1.18          # speech starts 1.18 s into Ama_v2_Stay_Curious_5s.wav
 MUSIC = os.path.join(KIT, 'music', 'A_Journey_of_Discovery.wav')
-SO_LEAD, SO_TAIL = 1.0, 3.6   # sign-off clip starts this long before "Stay curious" and holds this long after
+SO_LEAD, SO_TAIL = 1.0, 5.2   # tail 3.6 -> 5.2 (Dec 2026) so the comment question can be read   # sign-off clip starts this long before "Stay curious" and holds this long after
 
 
 # ---------------------------------------------------------------- shared drawing helpers

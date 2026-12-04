@@ -5,7 +5,7 @@ ep_start/line_time/end are episode times; MOUTH = when her line starts inside th
 import os, sys, subprocess, cairo
 import episode as E
 from gfx import *
-from pilot import text, text_outline, pop, SANS, GOLD, INK
+from pilot import text, text_outline, pop, SANS, GOLD, INK, PAPER, TERRA
 from series import chip, wrap
 clip, S, LT, END, Q, out = sys.argv[1], float(sys.argv[2]), float(sys.argv[3]), float(sys.argv[4]), sys.argv[5], sys.argv[6]
 FPS, W, H = 30, 1080, 1920
@@ -18,12 +18,20 @@ for f in range(n):
     s.write_to_png(f'so_bg/{f:04d}.png')
     s = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H); c = cairo.Context(s)
     E.logo_small(c, 520, 260, ss(S, S + 0.4, t), 0.85)
-    chip(c, 510, 1430, "Follow for more stories", 48, GOLD, INK, pop(t, LT + 0.7, 0.35))
-    a = ss(LT + 1.0, LT + 1.3, t)
+    # comment question on a solid card (Ricardo, Dec 2026: outlined text over the jacket was too busy to read)
+    a = ss(LT + 0.6, LT + 0.9, t)
     if a > 0:
-        lines = wrap(c, Q, SANS, 50, 760, True); h = 70 * len(lines) + 100
-        text_outline(c, "COMMENT BELOW", 510, 1210 - h / 2 + 58, SANS, 38, GOLD, a)
-        for i, l in enumerate(lines): text_outline(c, l, 510, 1210 - h / 2 + 125 + i * 72, SANS, 54, (1, 1, 1), a)
+        lines = wrap(c, Q, SANS, 54, 760, True); h = 66 * len(lines) + 120; y0 = 1230 - h / 2
+        c.save(); c.translate(510, 1230); sc_ = 0.9 + 0.1 * ease_io(a); c.scale(sc_, sc_); c.translate(-510, -1230)
+        rrect(c, 510 - 430, y0 + 8, 860, h, 30); col(c, (0, 0, 0), 0.35 * a); c.fill()
+        rrect(c, 510 - 430, y0, 860, h, 30); col(c, PAPER, a); c.fill_preserve(); col(c, INK, a); c.set_line_width(6); c.stroke()
+        text(c, "COMMENT BELOW", 510, y0 + 56, SANS, 34, TERRA, a, align='c', bold=True)
+        for i, l in enumerate(lines): text(c, l, 510, y0 + 120 + i * 66, SANS, 54, INK, a, align='c', bold=True)
+        c.restore()
+        fy = y0 + h + 70
+    else:
+        fy = 1430
+    chip(c, 510, max(fy, 1430) if a > 0 else 1430, "Follow for more stories", 48, GOLD, INK, pop(t, LT + 0.7, 0.35))
     if f < 6: col(c, (1, 0.96, 0.85), 1 - f / 6); c.paint()
     s.write_to_png(f'so_fg/{f:04d}.png')
 AW = 900; AH = int(AW * 1280 / 720)
