@@ -37,3 +37,8 @@ Everyone blinks automatically; pass `blinks=` to land a blink on a beat (a slow 
 Blinks only read in a medium shot (scale ~1.5, clipped above the caption zone); plan one or two per episode. See eps/sms.py (sc_pc, sc_noreply).
 New people are dicts: skin, hair, hs ('short' bowl cut, 'puffs', 'long', 'bald'), shirt, pants.
 No explanatory notes on screen ("Drawn, not a photo", "Dramatization", "Fictional messages"): only license-required credits, name cards and story labels. Every script gets one or two chuckle moments with a visual gag. Both rules: script guide section 13.
+
+## Drive status log (Dec 2026)
+device_commit_files with a stagedPath reads the session's stored copy, which can lag a few seconds behind a fresh write and send the
+previous version. After writing status.md, wait ~15 s before committing, then confirm the size with device_list_dir.
+Re-staged files can also show old content for a moment: wait and re-read before editing.
