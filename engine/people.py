@@ -33,8 +33,6 @@ def _hair(ctx, cx, cy, r, p):
     if p['hs'] == 'bald': return
     if p['hs'] == 'puffs':
         for sx in (-1, 1): circle(ctx, cx + sx * r * 0.95, cy - r * 0.7, r * 0.55); col(ctx, p['hair']); ctx.fill()
-    if p['hs'] == 'long':
-        rrect(ctx, cx - r * 1.06, cy - r * 0.3, r * 2.12, r * 1.7, r * 0.4); col(ctx, p['hair']); ctx.fill()
     ctx.new_sub_path(); ctx.arc(cx, cy - r * 0.1, r * 1.05, pi * 1.0, pi * 2.0); ctx.close_path(); col(ctx, p['hair']); ctx.fill()
 
 
@@ -66,6 +64,8 @@ def person(ctx, x, g, s, p, t, pose='stand', look=(0, 0), mouth='smile', blinks=
     _limb(ctx, front[0], p['shirt'], 30); circle(ctx, *front[1], 17); col(ctx, p['skin']); ctx.fill()
     # head
     hcx, hcy, r = face_dir * 6, -424, 62
+    if p['hs'] == 'long':                                                  # long hair falls behind the head, not over the face
+        rr = r * 0.9; rrect(ctx, hcx - rr * 1.06, hcy - 2 - rr * 0.3, rr * 2.12, rr * 1.7, rr * 0.4); col(ctx, p['hair']); ctx.fill()
     ctx.save(); ctx.translate(hcx, hcy); ctx.scale(0.9, 1.0); circle(ctx, 0, 0, r); ctx.restore(); col(ctx, p['skin']); ctx.fill()
     _hair(ctx, hcx, hcy - 2, r * 0.9, p)
     fx = hcx + face_dir * 12
