@@ -9,7 +9,7 @@ Attach this zip (or connect the folder it lives in) at the start of a new chat, 
 - signoff/: Higgsfield green-screen "Stay curious" clip (temple tap). Her mouth starts at 2.0 s (MOUTH=2.0 for signoff_comp.py).
 - voice/: Ama v2's "Stay curious" line, 5 s.
 - brand/: profile photo, banners, watermark and the scripts that make covers.
-Voice: ElevenLabs "Ama v2 - The Curious Past", voice_id mOnRbBstOYXPCBrppN5x, model eleven_v4, then sped up 12%.
+Voice: ElevenLabs "Ama v2 - The Curious Past", voice_id mOnRbBstOYXPCBrppN5x, model eleven_v4, at natural speed (no speed-up: Ricardo, Dec 2026; viewers found the sped-up voice too fast).
 - Brand name lives in one place: BRAND_NAME in engine/episode.py and brand/make_brand.py ("Curious Ama").
 - brand/covers.py "Line 1" "Line 2" "Line 3" makes the grid-safe vertical cover and the YouTube thumbnail.
 - signoff: run with MOUTH=2.0 (her line starts 2.0 s into the clip).
@@ -19,9 +19,9 @@ Voice: ElevenLabs "Ama v2 - The Curious Past", voice_id mOnRbBstOYXPCBrppN5x, mo
 ## Episode runner (Dec 2026, used for ELIZA, Black Box and Deep Blue)
 New episodes no longer copy ep3.py. Write one module in engine/eps/<name>.py (LINES, SEGMAP, TITLE_LINES, QUESTION, SCENES,
 sfx, DIPS; see eps/eliza.py) and run everything from an episode work folder:
-1. One ElevenLabs take (no "Stay curious"; the kit line is used) -> raw.mp3; `ffmpeg -i raw.mp3 -af atempo=1.12 -ar 48000 -ac 1 vo_fast.wav`
-2. `python3 engine/segs.py vo_fast.wav` lists pause-split segments with a rough transcript; map them to line keys in SEGMAP.
-3. `python3 engine/split_vo.py vo_fast.wav map.json vo` writes vo/<key>.wav + durations.json.
+1. One ElevenLabs take (no "Stay curious"; the kit line is used) -> raw.mp3; `ffmpeg -i raw.mp3 -ar 48000 -ac 1 vo.wav` (natural speed, no atempo)
+2. `python3 engine/segs.py vo.wav` lists pause-split segments with a rough transcript; map them to line keys in SEGMAP.
+3. `python3 engine/split_vo.py vo.wav map.json vo` writes vo/<key>.wav + durations.json.
 4. With PYTHONPATH=engine: `python3 -m series <ep> still 3.0 ...`, then `video`, `signoff`, `sound`, `master`, `wide`.
 5. `python3 brand/covers.py "Line 1" "Line 2" "Line 3" <prefix>` for the vertical cover + YouTube thumbnail.
 Fonts needed: Inter, Caprasimo, Caveat Brush, Lora, Courier 10 Pitch, DejaVu Sans (chess glyphs).
