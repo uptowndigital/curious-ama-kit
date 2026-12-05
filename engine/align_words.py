@@ -9,6 +9,7 @@ import series
 R = series.Run(importlib.import_module('eps.' + epn))
 NUM = {'15': 'fifteen', '1992': 'nineteen ninety two', '22-year-old': 'twenty two year old', '160': 'one hundred sixty', '34': 'thirty four',
        'sms': 's m s', 'papworth': 'pap worth', 'backstory': 'back story', 'smartphones': 'smart phones', 'ttyl.': 't t y l', 'mms': 'm m s', 'lol': 'l o l', 'brb': 'b r b', 'ttyl': 't t y l', '3,': 'third', '2': 'two'}
+NUM.update(getattr(R.ep, 'SPOKEN_ALIGN', {}))          # per-episode spoken forms, e.g. {'25': 'twenty fifth'}
 out = []
 for key, t0 in sorted(R.V.items(), key=lambda kv: kv[1]):
     shown = R.TEXT[key].split()

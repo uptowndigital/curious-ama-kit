@@ -308,12 +308,21 @@ class Run:
 
     def _cues(self):
         cues = []; c = cairo.Context(cairo.ImageSurface(cairo.FORMAT_RGB24, 10, 10))
+        WJ = None                                   # word timings from align_words.py, when they match the script
+        wp = os.path.join(self.wd, 'words.json')
+        if os.path.exists(wp):
+            WJ = json.load(open(wp))
+            if [w['text'] for w in WJ] != [w for k, _ in sorted(self.V.items(), key=lambda kv: kv[1]) for w in self.TEXT[k].split()]: WJ = None
+        wi = 0
         for key, t0 in sorted(self.V.items(), key=lambda kv: kv[1]):
             lines = wrap(c, self.TEXT[key], SANS, 58, 780, True)
             chunks = [lines[i:i + 2] for i in range(0, len(lines), 2)]
             total = sum(len(" ".join(ch)) for ch in chunks); d = self.DUR[key]; tt = t0
             for i, ch in enumerate(chunks):
                 dd = d * len(" ".join(ch)) / total
+                if WJ:
+                    nw = len(" ".join(ch).split())
+                    tt = WJ[wi]['startMs'] / 1000 if i else t0; dd = WJ[wi + nw - 1]['endMs'] / 1000 - tt; wi += nw
                 cues.append((tt, tt + dd + (0.25 if i == len(chunks) - 1 else 0.0), ch)); tt += dd
         return cues
 
@@ -326,14 +335,29 @@ class Run:
                     P.text_outline(ctx, l, 510, y0 + 75 + i * 76, SANS, 58, (1, 1, 1), al)
                 return
 
-    def frame(self, f):
-        t = f / FPS
+    def _scene(self, name, t0, t):
         surf = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H); ctx = cairo.Context(surf)
-        name, t0 = self.scene_at(t)
         fn = scene_title if name == 'title' else self.ep.SCENES[name]
         fn(ctx, t, t - t0, self)
-        for n, s in self.SCENES[1:]:
-            if s - 0.12 < t < s: col(ctx, (1, 0.97, 0.88), ss(s - 0.12, s, t) * 0.8); ctx.paint()
+        return surf, ctx
+
+    def frame(self, f):
+        t = f / FPS
+        name, t0 = self.scene_at(t)
+        surf, ctx = self._scene(name, t0, t)
+        if getattr(self.ep, 'TRANSITION', 'flash') == 'crossfade':     # soft crossfade (Shorts rule, guide section 14)
+            XF = getattr(self.ep, 'XFADE', 0.35)
+            for i, (n, s) in enumerate(self.SCENES[1:], 1):
+                if s <= t < s + XF:
+                    pn, p0 = self.SCENES[i - 1]
+                    prev, _ = self._scene(pn, p0, t)
+                    out = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H); c2 = cairo.Context(out)
+                    c2.set_source_surface(prev, 0, 0); c2.paint()
+                    c2.set_source_surface(surf, 0, 0); c2.paint_with_alpha(ease_io(ss(s, s + XF, t)))
+                    surf, ctx = out, c2
+        else:
+            for n, s in self.SCENES[1:]:
+                if s - 0.12 < t < s: col(ctx, (1, 0.97, 0.88), ss(s - 0.12, s, t) * 0.8); ctx.paint()
         if getattr(self.ep, 'CAPTION_STYLE', 'lines') == 'wordpop': wordpop_captions(self, ctx, t)
         else: self.captions(ctx, t)
         return surf
@@ -492,7 +516,11 @@ if __name__ == '__main__':
         subprocess.run([sys.executable, os.path.join(ENGINE, 'signoff_comp.py'), SIGNOFF_CLIP, str(R.SO), str(R.LT), str(R.END),
                         ep.QUESTION, 'signoff.mp4'], check=True, env=dict(os.environ, MOUTH='2.0', PYTHONPATH=ENGINE))
     elif cmd == 'opening':
-        i = [n for n, _ in R.SCENES].index('title'); t0 = R.SCENES[i][1]; t1 = R.SCENES[i + 1][1]
+        names = [n for n, _ in R.SCENES]
+        if 'title' in names:
+            i = names.index('title'); t0 = R.SCENES[i][1]; t1 = R.SCENES[i + 1][1]
+        else:                                   # title card played inside another scene (e.g. 'travel', first 3 s)
+            t0, t1 = 0.0, 3.0
         key_opening(int((t1 - t0) * FPS) + 2); print('opening frames', len(os.listdir('op_ama')))
     elif cmd == 'sound':
         sound(R)
