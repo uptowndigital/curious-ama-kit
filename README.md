@@ -48,3 +48,10 @@ Shorts stay calm: slow camera drift, a smooth zoom into the key detail, speech b
 device_commit_files with a stagedPath reads the session's stored copy, which can lag a few seconds behind a fresh write and send the
 previous version. After writing status.md, wait ~15 s before committing, then confirm the size with device_list_dir.
 Re-staged files can also show old content for a moment: wait and re-read before editing.
+
+## Ep 08 additions (Dec 5, 2026)
+- Episode module `TRANSITION = 'crossfade'` (optional `XFADE`, default 0.35 s) gives soft crossfades between scenes instead of the cream flash.
+- `series ... opening` works when the title card plays inside another scene (falls back to the first 3 s).
+- Captions SRT now uses words.json (align_words.py) chunk timings when present.
+- Episode `SPOKEN_ALIGN = {"25": "twenty fifth", "saturnalia": "saturn ally a"}` gives align_words.py spoken forms for numbers and words PocketSphinx doesn't know.
+- eps/xmas_origins.py: Roman temple, feast, evergreen cottage, braided strands, stable-and-star and calendar scenes, all code-drawn and reusable for Curiosities of Christmas.
