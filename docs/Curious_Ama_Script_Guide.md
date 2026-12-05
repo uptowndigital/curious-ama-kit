@@ -194,7 +194,7 @@ The topic and title did that, not polish. Apply to every episode from Dec 3, 202
   "Why Do Crocs Have Holes? (They Were Made For Boats)". First voiced line states the whole claim in 1-2 s.
 
 **Animation (engine)**
-- New scene or big visual change every 3-5 s; never a static screen.
+- New scene or big visual change every 3-5 s; never a static screen. A slow camera move into a detail counts as a change (see section 14 for Shorts pacing).
 - Warm textured full-colour backgrounds per scene (paper grain, spotlight, window, wall), not flat fills.
 - Big labelled props: put the key noun on a tag/sign/card in the scene ("white dresses", "pink = girls").
 - NEVER show a floating or corner Ama during the story (Ricardo's rule, Dec 2026). Ama appears only in the opening clip and the "Stay curious" sign-off.
@@ -264,4 +264,46 @@ The show is a cartoon, and viewers know it. Do not put explanatory notes on scre
 
 ### People
 Humans are drawn in style E (flat modern, blinking eyes) with engine/people.py, not stick figures. See the README.
+
+## 14. Motion, sets and maps (Dec 5, 2026, Ricardo's rules after the Ep 05 tests)
+Learned from The Infographics Show (15.5M subs) and three 15 s Ep 05 tests. Story and information come first;
+animation only has to show them clearly. Ricardo's verdict: the fast, whooshing version felt gimmicky; he likes the zoom.
+
+### Shorts: calm, not busy
+- **The camera does the moving.** One slow drift per scene, then a smooth zoom into the key detail while the narration names it
+  (the monitor while "Merry Christmas" types, the phone's screen, a date on a calendar), then hold or ease back out.
+- **Characters stay nearly still:** breathing, a slow head turn, a point, blinks. The deadpan blink is the punchline tool.
+- **Speech bubbles carry the subtext and the humor** (Neil: "Hello…?" then "…oh."). Short, one per beat.
+- **Soft crossfades only** between scenes (about 0.35 s). No whip pans, flips, spins or honeycombs in Shorts.
+- **No whooshes and no synthetic pop/click sound effects.** Voice and music only, unless Ricardo asks for a sound.
+- **Detail comes from code-drawn sets**, not paid image generation: full rooms with props (engine/sets.py).
+  Default for Shorts: zero image or video generations.
+- Every number, date or place gets something on screen: a date chip, a name card, a calendar, a labelled prop.
+
+### Reusable sets (engine/sets.py)
+- `office(ctx, t, typed, envelope_k, blinks)`: 1992 office at night. Bookshelf, snowy window with rooftops and streetlights,
+  blinking Christmas lights, "DEC 1992" calendar, desk lamp, steaming mug, floppy disks, Neil typing at the beige PC.
+- Add a set whenever an episode needs a new place that is likely to come back (lab, doctor's office, classroom, kitchen,
+  living room by decade, street, workshop). Build it once, reuse it everywhere; the library is what makes daily episodes fast.
+
+### Map-driven episodes (engine/mapkit.py)
+For any story with a "where" angle. Format seen in a 1.8M-view Infographics Short: one map the camera keeps moving around,
+icons that sit on or travel across it, and short cutaways to drawn scenes (vehicles, people, equipment), then back to the map.
+- Flat Mercator map from Natural Earth coastlines, crisp at any zoom, brand colours (teal ocean, cream land, ink coast).
+- `MapCam.path([(t, lat, lon, span_deg), ...])`: eased camera keyframes; span = degrees of longitude across the frame.
+- `pin`, `pulse`, `city_label`, `arc_points` + `route` (dotted line drawing on), `along` (move an icon down a route),
+  icons `envelope`, `plane`, `ship`, `truck`, and `count_chip` for a big number on the map.
+- Hook: the question on a banner pinned at the top for the first 2-3 s.
+- Portrait frame is narrow: keep the places in one shot within about 200 degrees of longitude, or move the camera between them.
+- Demo: engine/demos/map_template_demo.py (England -> the world, office cutaway, slow ship vs. fast text).
+
+### Long-form (8-10 min) may use paid images
+- Painted stills (ElevenLabs, Nano Banana 2, about 406 credits each; set 9:16 and 1 variation by hand, the model ignores
+  "vertical" in the prompt) and 1-2 short image-to-video clips (LTX 2 Pro, about 2,181 credits per 6 s, audio off) for big moments.
+- Long-form scenes last longer, so slower transitions between sections are fine there. Still no whooshes unless Ricardo asks.
+- Budget it separately from Shorts. Rough cost: 35,000-50,000 credits per 10-minute episode. Cut 3-4 Shorts from its scenes.
+
+### Demos
+- engine/demos/ep05_15s_code_only.py: the reference Shorts look (detailed office, drift, zoom into the monitor, bubbles, crossfades).
+- engine/demos/map_template_demo.py: the map template.
 

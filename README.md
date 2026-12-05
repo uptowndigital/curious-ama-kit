@@ -38,6 +38,12 @@ Blinks only read in a medium shot (scale ~1.5, clipped above the caption zone); 
 New people are dicts: skin, hair, hs ('short' bowl cut, 'puffs', 'long', 'bald'), shirt, pants.
 No explanatory notes on screen ("Drawn, not a photo", "Dramatization", "Fictional messages"): only license-required credits, name cards and story labels. Every script gets one or two chuckle moments with a visual gag. Both rules: script guide section 13.
 
+## Sets, maps and Shorts motion (Dec 5, 2026)
+Shorts stay calm: slow camera drift, a smooth zoom into the key detail, speech bubbles, soft crossfades, no whooshes or synthetic sound effects, no paid image generation. Full rules: script guide section 14.
+- engine/sets.py: reusable code-drawn sets, starting with `office()` (1992 office at night, full of props). Add new places here.
+- engine/mapkit.py: flat map from Natural Earth coastlines with eased camera keyframes, pins, labels, dotted routes and travelling icons (envelope, plane, ship, truck).
+- engine/demos/: `ep05_15s_code_only.py` (reference Shorts look) and `map_template_demo.py` (map template). Both need pycairo (`pip install pycairo`).
+
 ## Drive status log (Dec 2026)
 device_commit_files with a stagedPath reads the session's stored copy, which can lag a few seconds behind a fresh write and send the
 previous version. After writing status.md, wait ~15 s before committing, then confirm the size with device_list_dir.
